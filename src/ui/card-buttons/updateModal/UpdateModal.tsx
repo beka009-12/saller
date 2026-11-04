@@ -2,10 +2,19 @@
 import { FC, useState, useEffect } from "react";
 import { X, Upload } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
+  getGetCommodityMyProductsQueryKey,
+  getGetCommodityProductOwnerIdQueryKey,
+  useDeleteCommodityProductIdImagesImageId,
   useGetCommodityProductOwnerId,
   usePatchCommodityProductUpdateId,
+  usePostCommodityProductIdImages,
 } from "@/src/api/generated/endpoints/product/product";
+import ConfirmModal from "@/src/components/ui/ConfirmModal";
+import { apiErrorMessage } from "@/src/lib/api-error";
+import { IMAGE_INPUT_ACCEPT, MAX_PRODUCT_IMAGES, splitImageFiles } from "@/src/lib/product-images";
+import { buildProductUpdatePayload } from "@/src/lib/product-update-payload";
 import ColorPicker from "@/src/components/product/ColorPicker";
 import SizePicker from "@/src/components/product/SizePicker";
 import toast from "react-hot-toast";
@@ -35,7 +44,11 @@ const smooth: [number,number,number,number] = [0.22, 1, 0.36, 1];
 
 const UpdateModal: FC<Props> = ({ productId, onClose }) => {
   const { data, isLoading } = useGetCommodityProductOwnerId(productId);
-  const { mutate: updateProduct, isPending } = usePatchCommodityProductUpdateId();
+  const { mutateAsync: updateProduct, isPending: saving } = usePatchCommodityProductUpdateId();
+  const { mutateAsync: addImages, isPending: uploading } = usePostCommodityProductIdImages();
+  const { mutate: deleteImage, isPending: deletingImage } = useDeleteCommodityProductIdImagesImageId();
+  const queryClient = useQueryClient();
+  const isPending = saving || uploading;
 
   const [title,       setTitle]       = useState("");
   const [description, setDescription] = useState("");
@@ -50,6 +63,7 @@ const UpdateModal: FC<Props> = ({ productId, onClose }) => {
   const [colors,      setColors]      = useState<string[]>([]);
   const [previews,    setPreviews]    = useState<string[]>([]);
   const [newImages,   setNewImages]   = useState<File[]>([]);
+  const [imageToDelete, setImageToDelete] = useState<number | null>(null);
 
   // Populate form when product loads
   useEffect(() => {
@@ -73,13 +87,39 @@ const UpdateModal: FC<Props> = ({ productId, onClose }) => {
       ? "Цена со скидкой должна быть меньше основной"
       : null;
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []);
-    setNewImages(files);
-    setPreviews(files.map((f) => URL.createObjectURL(f)));
+  const existingImages = data?.product?.productImages ?? [];
+
+  const refreshProduct = () => {
+    queryClient.invalidateQueries({ queryKey: getGetCommodityMyProductsQueryKey() });
+    queryClient.invalidateQueries({ queryKey: getGetCommodityProductOwnerIdQueryKey(productId) });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { accepted, rejected } = splitImageFiles(
+      Array.from(e.target.files ?? []),
+      MAX_PRODUCT_IMAGES - existingImages.length,
+    );
+    if (rejected > 0) {
+      toast.error(`Не добавлено файлов: ${rejected}. Подходят JPEG, PNG, WebP, AVIF до 5 МБ, всего до ${MAX_PRODUCT_IMAGES} фото`);
+    }
+    setNewImages(accepted);
+    setPreviews(accepted.map((f) => URL.createObjectURL(f)));
+  };
+
+  const handleDeleteImage = () => {
+    if (imageToDelete === null) return;
+    const imageId = imageToDelete;
+    setImageToDelete(null);
+    deleteImage(
+      { id: productId, imageId },
+      {
+        onSuccess: refreshProduct,
+        onError: (error) => toast.error(apiErrorMessage(error, "Не удалось удалить фото")),
+      },
+    );
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) { toast.error("Введите название"); return; }
     if (!price)        { toast.error("Введите цену");     return; }
@@ -87,35 +127,27 @@ const UpdateModal: FC<Props> = ({ productId, onClose }) => {
     if (sizes.length === 0)  { toast.error("Добавьте хотя бы один размер"); return; }
     if (colors.length === 0) { toast.error("Добавьте хотя бы один цвет");   return; }
 
-    updateProduct(
-      {
+    try {
+      await updateProduct({
         id: productId,
-        data: {
-          categoryId: data?.product?.categoryId ?? 0,
-          title:       title.trim(),
-          description: description.trim(),
-          price:       Number(price),
-          newPrice:    newPrice ? Number(newPrice) : undefined,
-          stockCount:  stockCount ? Number(stockCount) : undefined,
-          brandName:   brandName.trim() || undefined,
-          material:    material.trim()  || undefined,
-          gender:      (gender  || "UNISEX")     as any,
-          season:      (season  || "ALL_SEASON") as any,
-          sizes,
-          colors,
-        },
-      },
-      {
-        onSuccess: () => { toast.success("Товар обновлён"); onClose(); },
-        onError:   () => toast.error("Ошибка при обновлении"),
+        data: buildProductUpdatePayload(
+          { title, description, price, newPrice, stockCount, brandName, material, gender, season, sizes, colors },
+          data?.product?.categoryId ?? 0,
+        ),
+      });
+      if (newImages.length > 0) {
+        await addImages({ id: productId, data: { images: newImages } });
       }
-    );
+      refreshProduct();
+      toast.success("Товар обновлён");
+      onClose();
+    } catch (error) {
+      toast.error(apiErrorMessage(error, "Ошибка при обновлении"));
+    }
   };
 
-  const existingImages: string[] = (data?.product as any)?.images ?? [];
-  const displayImages = previews.length > 0 ? previews : existingImages;
-
   return (
+    <>
     <AnimatePresence>
       <motion.div
         className={scss.overlay}
@@ -152,17 +184,33 @@ const UpdateModal: FC<Props> = ({ productId, onClose }) => {
               {/* ── Images ── */}
               <div className={scss.section}>
                 <div className={scss.sectionLabel}>Фотографии</div>
-                {displayImages.length > 0 && (
+                {existingImages.length + previews.length > 0 && (
                   <div className={scss.images}>
-                    {displayImages.map((src, i) => (
-                      <img key={i} src={src} alt="" className={scss.image} />
+                    {existingImages.map((image, i) => (
+                      <div key={image.id} className={scss.imageWrap}>
+                        <img src={image.url} alt="" className={scss.image} />
+                        {existingImages.length > 1 && (
+                          <button
+                            type="button"
+                            className={scss.imageRemove}
+                            aria-label={`Удалить фото ${i + 1}`}
+                            disabled={deletingImage}
+                            onClick={() => setImageToDelete(image.id ?? null)}
+                          >
+                            <X size={12} />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                    {previews.map((src) => (
+                      <img key={src} src={src} alt="" className={scss.image} />
                     ))}
                   </div>
                 )}
                 <label className={scss.uploadBtn}>
                   <Upload size={13} />
-                  {newImages.length > 0 ? `${newImages.length} фото выбрано` : "Загрузить новые фото"}
-                  <input type="file" accept="image/*" multiple hidden onChange={handleImageChange} />
+                  {newImages.length > 0 ? `${newImages.length} фото выбрано` : "Добавить фото"}
+                  <input type="file" accept={IMAGE_INPUT_ACCEPT} multiple hidden onChange={handleImageChange} />
                 </label>
               </div>
 
@@ -292,6 +340,16 @@ const UpdateModal: FC<Props> = ({ productId, onClose }) => {
         </motion.div>
       </motion.div>
     </AnimatePresence>
+
+    <ConfirmModal
+      open={imageToDelete !== null}
+      title="Удалить фото?"
+      message="Файл будет удалён без возможности восстановления."
+      confirmLabel="Удалить"
+      onConfirm={handleDeleteImage}
+      onCancel={() => setImageToDelete(null)}
+    />
+    </>
   );
 };
 

@@ -28,7 +28,9 @@ import type {
   CreateBannerInput,
   ErrorResponse,
   GetBannerActive200,
+  GetBannerMy200,
   PatchBannerIdApprove200,
+  PatchBannerIdCancel200,
   PatchBannerIdReject200,
   PatchBannerIdRejectBody,
   PostBannerStoreId201
@@ -137,13 +139,259 @@ export function useGetBannerActive<TData = Awaited<ReturnType<typeof getBannerAc
 
 
 /**
+ * @summary Все баннеры текущего продавца, включая отклонённые (до 50)
+ */
+export const getBannerMy = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<GetBannerMy200>(
+      {url: `/banner/my`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetBannerMyQueryKey = () => {
+    return [
+    `/banner/my`
+    ] as const;
+    }
+
+
+export const getGetBannerMyQueryOptions = <TData = Awaited<ReturnType<typeof getBannerMy>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBannerMy>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBannerMyQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBannerMy>>> = ({ signal }) => getBannerMy(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBannerMy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetBannerMyQueryResult = NonNullable<Awaited<ReturnType<typeof getBannerMy>>>
+export type GetBannerMyQueryError = void
+
+
+export function useGetBannerMy<TData = Awaited<ReturnType<typeof getBannerMy>>, TError = void>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBannerMy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBannerMy>>,
+          TError,
+          Awaited<ReturnType<typeof getBannerMy>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBannerMy<TData = Awaited<ReturnType<typeof getBannerMy>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBannerMy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBannerMy>>,
+          TError,
+          Awaited<ReturnType<typeof getBannerMy>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBannerMy<TData = Awaited<ReturnType<typeof getBannerMy>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBannerMy>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Все баннеры текущего продавца, включая отклонённые (до 50)
+ */
+
+export function useGetBannerMy<TData = Awaited<ReturnType<typeof getBannerMy>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBannerMy>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetBannerMyQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+/**
+ * @summary Отменить свой баннер (PENDING или APPROVED) и снять его скидку
+ */
+export const patchBannerIdCancel = (
+    id: number,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<PatchBannerIdCancel200>(
+      {url: `/banner/${id}/cancel`, method: 'PATCH', signal
+    },
+      );
+    }
+
+
+
+export const getPatchBannerIdCancelMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchBannerIdCancel>>, TError,{id: number}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof patchBannerIdCancel>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['patchBannerIdCancel'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof patchBannerIdCancel>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  patchBannerIdCancel(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PatchBannerIdCancelMutationResult = NonNullable<Awaited<ReturnType<typeof patchBannerIdCancel>>>
+
+    export type PatchBannerIdCancelMutationError = void
+
+    /**
+ * @summary Отменить свой баннер (PENDING или APPROVED) и снять его скидку
+ */
+export const usePatchBannerIdCancel = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchBannerIdCancel>>, TError,{id: number}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof patchBannerIdCancel>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getPatchBannerIdCancelMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Текущий баннер своего магазина
+ */
+export const getBannerStoreId = (
+    storeId: number,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/banner/${storeId}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetBannerStoreIdQueryKey = (storeId: number,) => {
+    return [
+    `/banner/${storeId}`
+    ] as const;
+    }
+
+
+export const getGetBannerStoreIdQueryOptions = <TData = Awaited<ReturnType<typeof getBannerStoreId>>, TError = void>(storeId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBannerStoreId>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBannerStoreIdQueryKey(storeId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBannerStoreId>>> = ({ signal }) => getBannerStoreId(storeId, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(storeId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBannerStoreId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetBannerStoreIdQueryResult = NonNullable<Awaited<ReturnType<typeof getBannerStoreId>>>
+export type GetBannerStoreIdQueryError = void
+
+
+export function useGetBannerStoreId<TData = Awaited<ReturnType<typeof getBannerStoreId>>, TError = void>(
+ storeId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBannerStoreId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBannerStoreId>>,
+          TError,
+          Awaited<ReturnType<typeof getBannerStoreId>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBannerStoreId<TData = Awaited<ReturnType<typeof getBannerStoreId>>, TError = void>(
+ storeId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBannerStoreId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBannerStoreId>>,
+          TError,
+          Awaited<ReturnType<typeof getBannerStoreId>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBannerStoreId<TData = Awaited<ReturnType<typeof getBannerStoreId>>, TError = void>(
+ storeId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBannerStoreId>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Текущий баннер своего магазина
+ */
+
+export function useGetBannerStoreId<TData = Awaited<ReturnType<typeof getBannerStoreId>>, TError = void>(
+ storeId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBannerStoreId>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetBannerStoreIdQueryOptions(storeId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+/**
  * Создаёт баннер, слот оплаты и обновляет newPrice у товаров — всё в одной транзакции.
 Бизнес-правила:
 1. У магазина не должно быть активного баннера (PENDING или APPROVED) с deadline > now.
-2. Все productIds должны принадлежать магазину storeId.
+2. Все productIds должны принадлежать магазину storeId и не быть удалёнными.
 3. PERCENT — newPrice = price - (price * discount / 100).
 4. FIXED_PRICE — newPrice = fixedPrice для всех товаров.
 5. BUY_ONE_GET / SEASONAL — newPrice не изменяется.
+Деактивированный магазин создавать баннеры не может (403).
 6. Промокод: slotPrice = 500 - (500 * promo.discount / 100).
 7. Если slotPrice === 0 — slot.isPaid сразу true.
 8. Созданный баннер имеет статус PENDING, isActive=false.

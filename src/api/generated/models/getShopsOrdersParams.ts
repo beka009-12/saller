@@ -10,5 +10,8 @@ import type { GetShopsOrdersStatus } from './getShopsOrdersStatus';
 export type GetShopsOrdersParams = {
 status?: GetShopsOrdersStatus;
 page?: number;
+/**
+ * @maximum 100
+ */
 limit?: number;
 };

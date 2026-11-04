@@ -28,7 +28,7 @@ import { customInstance } from '../../../index';
 
 
 /**
- * @summary Загрузить один файл
+ * @summary Загрузить одно изображение (только продавец или админ, до 5 МБ)
  */
 export const postUploadFile = (
     postUploadFileBody: PostUploadFileBody,
@@ -79,7 +79,7 @@ const {mutation: mutationOptions} = options ?
     export type PostUploadFileMutationError = unknown
 
     /**
- * @summary Загрузить один файл
+ * @summary Загрузить одно изображение (только продавец или админ, до 5 МБ)
  */
 export const usePostUploadFile = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postUploadFile>>, TError,{data: PostUploadFileBody}, TContext>, }
@@ -92,7 +92,7 @@ export const usePostUploadFile = <TError = unknown,
       return useMutation(getPostUploadFileMutationOptions(options), queryClient);
     }
     /**
- * @summary Загрузить несколько файлов (до 10)
+ * @summary Загрузить несколько изображений (только продавец или админ, до 10 файлов по 5 МБ)
  */
 export const postUploadFiles = (
     postUploadFilesBody: PostUploadFilesBody,
@@ -143,7 +143,7 @@ const {mutation: mutationOptions} = options ?
     export type PostUploadFilesMutationError = unknown
 
     /**
- * @summary Загрузить несколько файлов (до 10)
+ * @summary Загрузить несколько изображений (только продавец или админ, до 10 файлов по 5 МБ)
  */
 export const usePostUploadFiles = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postUploadFiles>>, TError,{data: PostUploadFilesBody}, TContext>, }

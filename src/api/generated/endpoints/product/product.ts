@@ -27,6 +27,7 @@ import type {
 import type {
   CreateProductInput,
   DeleteCommodityProductDeleteId200,
+  DeleteCommodityProductIdImagesImageId200,
   GetCommodityMyProducts200,
   GetCommodityProductOwnerId200,
   GetCommodityProductUserId200,
@@ -37,7 +38,9 @@ import type {
   InfiniteResponse,
   PatchCommodityProductUpdateId200,
   PostCommodityCreateProduct201,
-  PostCommodityCreateProductBody
+  PostCommodityCreateProductBody,
+  PostCommodityProductIdImages201,
+  PostCommodityProductIdImagesBody
 } from '../../models';
 
 import { customInstance } from '../../../index';
@@ -816,3 +819,130 @@ export function useGetCommodityMyProducts<TData = Awaited<ReturnType<typeof getC
 
 
 
+/**
+ * @summary Добавить фото к своему товару (всего не больше 8)
+ */
+export const postCommodityProductIdImages = (
+    id: number,
+    postCommodityProductIdImagesBody: PostCommodityProductIdImagesBody,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+postCommodityProductIdImagesBody.images.forEach(value => formData.append(`images`, value));
+
+      return customInstance<PostCommodityProductIdImages201>(
+      {url: `/commodity/product/${id}/images`, method: 'POST',
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+export const getPostCommodityProductIdImagesMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postCommodityProductIdImages>>, TError,{id: number;data: PostCommodityProductIdImagesBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof postCommodityProductIdImages>>, TError,{id: number;data: PostCommodityProductIdImagesBody}, TContext> => {
+
+const mutationKey = ['postCommodityProductIdImages'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postCommodityProductIdImages>>, {id: number;data: PostCommodityProductIdImagesBody}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postCommodityProductIdImages(id,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostCommodityProductIdImagesMutationResult = NonNullable<Awaited<ReturnType<typeof postCommodityProductIdImages>>>
+    export type PostCommodityProductIdImagesMutationBody = PostCommodityProductIdImagesBody
+    export type PostCommodityProductIdImagesMutationError = void
+
+    /**
+ * @summary Добавить фото к своему товару (всего не больше 8)
+ */
+export const usePostCommodityProductIdImages = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postCommodityProductIdImages>>, TError,{id: number;data: PostCommodityProductIdImagesBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postCommodityProductIdImages>>,
+        TError,
+        {id: number;data: PostCommodityProductIdImagesBody},
+        TContext
+      > => {
+      return useMutation(getPostCommodityProductIdImagesMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Удалить фото своего товара (единственное удалить нельзя)
+ */
+export const deleteCommodityProductIdImagesImageId = (
+    id: number,
+    imageId: number,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<DeleteCommodityProductIdImagesImageId200>(
+      {url: `/commodity/product/${id}/images/${imageId}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+export const getDeleteCommodityProductIdImagesImageIdMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCommodityProductIdImagesImageId>>, TError,{id: number;imageId: number}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof deleteCommodityProductIdImagesImageId>>, TError,{id: number;imageId: number}, TContext> => {
+
+const mutationKey = ['deleteCommodityProductIdImagesImageId'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCommodityProductIdImagesImageId>>, {id: number;imageId: number}> = (props) => {
+          const {id,imageId} = props ?? {};
+
+          return  deleteCommodityProductIdImagesImageId(id,imageId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteCommodityProductIdImagesImageIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCommodityProductIdImagesImageId>>>
+
+    export type DeleteCommodityProductIdImagesImageIdMutationError = void
+
+    /**
+ * @summary Удалить фото своего товара (единственное удалить нельзя)
+ */
+export const useDeleteCommodityProductIdImagesImageId = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCommodityProductIdImagesImageId>>, TError,{id: number;imageId: number}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteCommodityProductIdImagesImageId>>,
+        TError,
+        {id: number;imageId: number},
+        TContext
+      > => {
+      return useMutation(getDeleteCommodityProductIdImagesImageIdMutationOptions(options), queryClient);
+    }

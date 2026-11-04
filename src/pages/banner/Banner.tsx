@@ -1,10 +1,20 @@
 "use client";
 import { type FC, useState } from "react";
 import scss from "./Banner.module.scss";
+import { useQueryClient } from "@tanstack/react-query";
 import {
-  useGetBannerActive,
+  getGetBannerMyQueryKey,
+  useGetBannerMy,
+  usePatchBannerIdCancel,
   usePostBannerStoreId,
 } from "@/src/api/generated/endpoints/banner/banner";
+import ConfirmModal from "@/src/components/ui/ConfirmModal";
+import { apiErrorMessage } from "@/src/lib/api-error";
+import {
+  bannerDisplayStatus,
+  canCancelBanner,
+  type BannerDisplayStatus,
+} from "@/src/lib/banner-status";
 import { useGetCommodityMyProducts } from "@/src/api/generated/endpoints/product/product";
 import { useCurrentSeller } from "@/src/hooks/use-current-seller";
 import type { CreateBannerInput } from "@/src/api/generated/models";
@@ -44,12 +54,12 @@ const fmtDate = (iso: string) =>
     year: "numeric",
   });
 
-type BannerStatus = "APPROVED" | "PENDING" | "REJECTED";
-
-const statusMeta: Record<BannerStatus, { label: string; cls: string; icon: typeof CheckCircle }> = {
-  APPROVED: { label: "Активен", cls: scss.approved, icon: CheckCircle },
+const statusMeta: Record<BannerDisplayStatus, { label: string; cls: string; icon: typeof CheckCircle }> = {
+  ACTIVE: { label: "Активен", cls: scss.approved, icon: CheckCircle },
+  AWAITING_PAYMENT: { label: "Ожидает оплаты", cls: scss.pending, icon: Clock },
   PENDING: { label: "На проверке", cls: scss.pending, icon: Clock },
   REJECTED: { label: "Отклонён", cls: scss.rejected, icon: XCircle },
+  FINISHED: { label: "Завершён", cls: scss.pending, icon: Calendar },
 };
 
 interface FormState extends Omit<CreateBannerInput, "productIds"> {
@@ -75,21 +85,44 @@ const BannerPage: FC = () => {
   const { data: seller } = useCurrentSeller();
   const storeId = (seller?.user?.stores?.[0] as any)?.id as number | undefined;
 
-  const { data: activeBanners } = useGetBannerActive();
+  const queryClient = useQueryClient();
+  const { data: myBanners } = useGetBannerMy();
+  const { mutate: cancelBanner, isPending: canceling } = usePatchBannerIdCancel();
   const { data: productsData } = useGetCommodityMyProducts();
   const { mutate: createBanner, isPending } = usePostBannerStoreId();
 
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState<FormState>(defaultForm());
+  const [bannerToCancel, setBannerToCancel] = useState<number | null>(null);
 
-  const banners = (activeBanners as any)?.banners ?? [];
+  const banners = myBanners?.banners ?? [];
   const products = productsData?.products ?? [];
 
+  const displayStatuses = banners.map((b) => bannerDisplayStatus(b));
   const counts = {
     all: banners.length,
-    active: banners.filter((b: any) => b.status === "APPROVED").length,
-    pending: banners.filter((b: any) => b.status === "PENDING").length,
-    rejected: banners.filter((b: any) => b.status === "REJECTED").length,
+    active: displayStatuses.filter((s) => s === "ACTIVE").length,
+    pending: displayStatuses.filter((s) => s === "PENDING" || s === "AWAITING_PAYMENT").length,
+    rejected: displayStatuses.filter((s) => s === "REJECTED").length,
+  };
+
+  const refreshBanners = () =>
+    queryClient.invalidateQueries({ queryKey: getGetBannerMyQueryKey() });
+
+  const handleCancelBanner = () => {
+    if (bannerToCancel === null) return;
+    const id = bannerToCancel;
+    setBannerToCancel(null);
+    cancelBanner(
+      { id },
+      {
+        onSuccess: () => {
+          toast.success("Баннер отменён");
+          refreshBanners();
+        },
+        onError: (error) => toast.error(apiErrorMessage(error, "Не удалось отменить баннер")),
+      },
+    );
   };
 
   const update = <K extends keyof FormState>(key: K, val: FormState[K]) =>
@@ -138,6 +171,7 @@ const BannerPage: FC = () => {
       {
         onSuccess: () => {
           toast.success("Баннер отправлен на проверку");
+          refreshBanners();
           setShowModal(false);
           setForm(defaultForm());
         },
@@ -212,8 +246,8 @@ const BannerPage: FC = () => {
               </button>
             </div>
           ) : (
-            banners.map((banner: any) => {
-              const s = statusMeta[banner.status as BannerStatus] ?? statusMeta.PENDING;
+            banners.map((banner) => {
+              const s = statusMeta[bannerDisplayStatus(banner)];
               const Icon = s.icon;
               return (
                 <div key={banner.id} className={scss.bannerCard}>
@@ -244,10 +278,25 @@ const BannerPage: FC = () => {
                   <div className={scss.bannerFoot}>
                     <span>
                       <Calendar size={11} style={{ marginRight: 4, verticalAlign: "middle" }} />
-                      до {fmtDate(banner.deadline)}
+                      до {fmtDate(banner.deadline ?? "")}
                     </span>
                     <span>{banner.promoTag}</span>
                   </div>
+
+                  {banner.rejectReason && (
+                    <p className={scss.rejectReason}>Причина: {banner.rejectReason}</p>
+                  )}
+
+                  {canCancelBanner(banner) && (
+                    <button
+                      className={scss.cancelBanner}
+                      type="button"
+                      disabled={canceling}
+                      onClick={() => setBannerToCancel(banner.id ?? null)}
+                    >
+                      Отменить баннер
+                    </button>
+                  )}
                 </div>
               );
             })
@@ -451,6 +500,16 @@ const BannerPage: FC = () => {
           </div>
         </div>
       )}
+      <ConfirmModal
+        open={bannerToCancel !== null}
+        title="Отменить баннер?"
+        message="Скидка на товары будет снята. Использованный промокод не вернётся."
+        confirmLabel="Да, отменить"
+        cancelLabel="Не отменять"
+        variant="warning"
+        onConfirm={handleCancelBanner}
+        onCancel={() => setBannerToCancel(null)}
+      />
     </div>
   );
 };

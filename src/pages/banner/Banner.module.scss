@@ -409,3 +409,31 @@
     font-weight: 600;
   }
 }
+
+.rejectReason {
+  margin: 0;
+  padding: 0 16px 12px;
+  font-size: 12px;
+  color: var(--red);
+}
+
+.cancelBanner {
+  margin: 0 16px 14px;
+  padding: 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: transparent;
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--red-dim);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

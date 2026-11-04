@@ -1,9 +1,11 @@
 "use client";
 import { useState, useEffect, type FC } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import toast from "react-hot-toast";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import scss from "./Header.module.scss";
 import { useCurrentSeller } from "../../hooks/use-current-seller";
+import { useLogout } from "../../hooks/use-logout";
 import {
   LayoutDashboard, Package, ShoppingBag, Megaphone,
   Settings, LogOut, Menu, X, Zap, BarChart2, Sun, Moon,
@@ -34,7 +36,8 @@ const Header: FC = () => {
   const router   = useRouter();
   const pathname = usePathname();
   const reduce   = useReducedMotion() ?? false;
-  const { data: seller, isLoading, isError } = useCurrentSeller();
+  const { data: seller, access } = useCurrentSeller();
+  const handleLogout = useLogout();
   const [mobile,   setMobile]   = useState(false);
   const [mounted,  setMounted]  = useState(false);
   const { isDark, toggle: toggleTheme } = useTheme();
@@ -42,18 +45,18 @@ const Header: FC = () => {
   useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
-    if (!isLoading && (!seller || isError)) router.replace("/register");
-  }, [isLoading, seller, isError, router]);
+    if (access === "signed-out") handleLogout();
+    if (access === "no-store") router.replace("/store");
+    if (access === "not-seller") {
+      toast.error("Это аккаунт покупателя. Войдите как продавец");
+      handleLogout();
+    }
+  }, [access, handleLogout, router]);
 
   useEffect(() => {
     document.body.style.overflow = mobile ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [mobile]);
-
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    router.replace("/register");
-  };
 
   const go = (path: string) => {
     router.push(path);

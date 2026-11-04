@@ -9,6 +9,12 @@
 export interface OrderItem {
   id?: number;
   productId?: number;
+  /** @nullable */
+  variantId?: number | null;
+  /** @nullable */
+  sizeAtBuy?: string | null;
+  /** @nullable */
+  colorAtBuy?: string | null;
   quantity?: number;
   /** Цена на момент покупки */
   priceAtBuy?: number;

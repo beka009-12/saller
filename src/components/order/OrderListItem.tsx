@@ -9,6 +9,8 @@ export interface ShopOrderItem {
   id: number;
   priceAtBuy: number;
   quantity: number;
+  sizeAtBuy?: string | null;
+  colorAtBuy?: string | null;
   product: { id: number; title: string; price: number; newPrice?: number | null };
 }
 

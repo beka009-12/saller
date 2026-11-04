@@ -1,0 +1,39 @@
+.wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+
+  th,
+  td {
+    padding: 6px 8px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  thead th {
+    font-weight: 600;
+    color: var(--text-2);
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+
+  input {
+    width: 72px;
+    min-width: 56px;
+    padding: 4px 8px;
+  }
+}
+
+.empty {
+  font-size: 12px;
+  color: var(--text-2);
+}

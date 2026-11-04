@@ -6,13 +6,11 @@ const form: ProductEditForm = {
   description: " Описание ",
   price: "1000",
   newPrice: "800",
-  stockCount: "5",
   brandName: " Nike ",
   material: " Хлопок ",
   gender: "MALE",
   season: "ALL_SEASON",
-  sizes: ["M"],
-  colors: ["black"],
+  variants: [{ size: "M", color: "black", stockCount: 5 }],
 };
 
 describe("buildProductUpdatePayload", () => {
@@ -23,13 +21,11 @@ describe("buildProductUpdatePayload", () => {
       description: "Описание",
       price: 1000,
       newPrice: 800,
-      stockCount: 5,
       brandName: "Nike",
       material: "Хлопок",
       gender: "MALE",
       season: "ALL_SEASON",
-      sizes: ["M"],
-      colors: ["black"],
+      variants: [{ size: "M", color: "black", stockCount: 5 }],
     });
   });
 
@@ -42,14 +38,6 @@ describe("buildProductUpdatePayload", () => {
 
     expect(payload.brandName).toBeNull();
     expect(payload.material).toBeNull();
-  });
-
-  it("keeps a stock of zero as zero", () => {
-    expect(buildProductUpdatePayload({ ...form, stockCount: "0" }, 7).stockCount).toBe(0);
-  });
-
-  it("leaves the stock alone when the field is empty", () => {
-    expect(buildProductUpdatePayload({ ...form, stockCount: "" }, 7).stockCount).toBeUndefined();
   });
 
   it("falls back to UNISEX and ALL_SEASON when not chosen", () => {

@@ -6,6 +6,8 @@ import { usePostCommodityCreateProduct } from "@/src/api/generated/endpoints/pro
 import { IMAGE_INPUT_ACCEPT, MAX_PRODUCT_IMAGES, splitImageFiles } from "@/src/lib/product-images";
 import ColorPicker from "@/src/components/product/ColorPicker";
 import SizePicker from "@/src/components/product/SizePicker";
+import VariantStockTable from "@/src/components/product/VariantStockTable";
+import { buildVariantInputs, type VariantDrafts } from "@/src/lib/product-variants";
 import toast from "react-hot-toast";
 
 type Gender = "MALE" | "FEMALE" | "UNISEX";
@@ -23,7 +25,7 @@ interface FormState {
   description: string;
   price: string;
   newPrice: string;
-  stockCount: string;
+  stock: VariantDrafts;
   categoryId: number | null;
   brandName: string;
   sizes: string[];
@@ -190,15 +192,6 @@ const Step2Info: FC<{
           />
           {priceError && <span className={scss.errorMsg}>{priceError}</span>}
         </div>
-        <div className={scss.field}>
-          <label>Остаток на складе</label>
-          <input
-            type="number"
-            placeholder="20"
-            value={data.stockCount}
-            onChange={(e) => onChange("stockCount", e.target.value)}
-          />
-        </div>
       </div>
 
       <div className={scss.field}>
@@ -248,6 +241,16 @@ const Step3Attributes: FC<{
       <ColorPicker
         value={data.colors}
         onChange={(v) => onChange("colors", v)}
+      />
+    </div>
+
+    <div className={scss.field}>
+      <label>Остатки *</label>
+      <VariantStockTable
+        sizes={data.sizes}
+        colors={data.colors}
+        value={data.stock}
+        onChange={(v) => onChange("stock", v)}
       />
     </div>
 
@@ -383,7 +386,7 @@ const CreateProduct: FC = () => {
     description: "",
     price: "",
     newPrice: "",
-    stockCount: "",
+    stock: {},
     categoryId: null,
     brandName: "",
     sizes: [],
@@ -432,9 +435,7 @@ const CreateProduct: FC = () => {
       price: Number(form.price),
       brandName: form.brandName?.trim() || undefined,
       newPrice: form.newPrice ? Number(form.newPrice) : undefined,
-      stockCount: form.stockCount ? Number(form.stockCount) : undefined,
-      sizes: form.sizes,
-      colors: form.colors,
+      variants: buildVariantInputs(form.sizes, form.colors, form.stock),
       material: form.material?.trim() || undefined,
       gender: (form.gender || "UNISEX") as any,
       season: (form.season || "ALL_SEASON") as any,
@@ -449,7 +450,7 @@ const CreateProduct: FC = () => {
           description: "",
           price: "",
           newPrice: "",
-          stockCount: "",
+          stock: {},
           categoryId: null,
           brandName: "",
           sizes: [],

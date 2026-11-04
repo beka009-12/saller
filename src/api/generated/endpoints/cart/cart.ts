@@ -28,8 +28,8 @@ import type {
   AddToCartInput,
   CartResponse,
   DeleteCartClear200,
-  DeleteCartProductId200,
-  PatchCartProductId200,
+  DeleteCartVariantId200,
+  PatchCartVariantId200,
   PostCart201,
   UpdateQuantityInput
 } from '../../models';
@@ -258,15 +258,15 @@ export const useDeleteCartClear = <TError = unknown,
     /**
  * @summary Обновить количество товара в корзине
  */
-export const patchCartProductId = (
-    productId: number,
+export const patchCartVariantId = (
+    variantId: number,
     updateQuantityInput: UpdateQuantityInput,
  signal?: AbortSignal
 ) => {
 
 
-      return customInstance<PatchCartProductId200>(
-      {url: `/cart/${productId}`, method: 'PATCH',
+      return customInstance<PatchCartVariantId200>(
+      {url: `/cart/${variantId}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateQuantityInput, signal
     },
@@ -275,11 +275,11 @@ export const patchCartProductId = (
 
 
 
-export const getPatchCartProductIdMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchCartProductId>>, TError,{productId: number;data: UpdateQuantityInput}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof patchCartProductId>>, TError,{productId: number;data: UpdateQuantityInput}, TContext> => {
+export const getPatchCartVariantIdMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchCartVariantId>>, TError,{variantId: number;data: UpdateQuantityInput}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof patchCartVariantId>>, TError,{variantId: number;data: UpdateQuantityInput}, TContext> => {
 
-const mutationKey = ['patchCartProductId'];
+const mutationKey = ['patchCartVariantId'];
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -289,10 +289,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof patchCartProductId>>, {productId: number;data: UpdateQuantityInput}> = (props) => {
-          const {productId,data} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof patchCartVariantId>>, {variantId: number;data: UpdateQuantityInput}> = (props) => {
+          const {variantId,data} = props ?? {};
 
-          return  patchCartProductId(productId,data,)
+          return  patchCartVariantId(variantId,data,)
         }
 
 
@@ -302,45 +302,45 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type PatchCartProductIdMutationResult = NonNullable<Awaited<ReturnType<typeof patchCartProductId>>>
-    export type PatchCartProductIdMutationBody = UpdateQuantityInput
-    export type PatchCartProductIdMutationError = void
+    export type PatchCartVariantIdMutationResult = NonNullable<Awaited<ReturnType<typeof patchCartVariantId>>>
+    export type PatchCartVariantIdMutationBody = UpdateQuantityInput
+    export type PatchCartVariantIdMutationError = void
 
     /**
  * @summary Обновить количество товара в корзине
  */
-export const usePatchCartProductId = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchCartProductId>>, TError,{productId: number;data: UpdateQuantityInput}, TContext>, }
+export const usePatchCartVariantId = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchCartVariantId>>, TError,{variantId: number;data: UpdateQuantityInput}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof patchCartProductId>>,
+        Awaited<ReturnType<typeof patchCartVariantId>>,
         TError,
-        {productId: number;data: UpdateQuantityInput},
+        {variantId: number;data: UpdateQuantityInput},
         TContext
       > => {
-      return useMutation(getPatchCartProductIdMutationOptions(options), queryClient);
+      return useMutation(getPatchCartVariantIdMutationOptions(options), queryClient);
     }
     /**
  * @summary Удалить товар из корзины
  */
-export const deleteCartProductId = (
-    productId: number,
+export const deleteCartVariantId = (
+    variantId: number,
  signal?: AbortSignal
 ) => {
 
 
-      return customInstance<DeleteCartProductId200>(
-      {url: `/cart/${productId}`, method: 'DELETE', signal
+      return customInstance<DeleteCartVariantId200>(
+      {url: `/cart/${variantId}`, method: 'DELETE', signal
     },
       );
     }
 
 
 
-export const getDeleteCartProductIdMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCartProductId>>, TError,{productId: number}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof deleteCartProductId>>, TError,{productId: number}, TContext> => {
+export const getDeleteCartVariantIdMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCartVariantId>>, TError,{variantId: number}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof deleteCartVariantId>>, TError,{variantId: number}, TContext> => {
 
-const mutationKey = ['deleteCartProductId'];
+const mutationKey = ['deleteCartVariantId'];
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -350,10 +350,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCartProductId>>, {productId: number}> = (props) => {
-          const {productId} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCartVariantId>>, {variantId: number}> = (props) => {
+          const {variantId} = props ?? {};
 
-          return  deleteCartProductId(productId,)
+          return  deleteCartVariantId(variantId,)
         }
 
 
@@ -363,20 +363,20 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type DeleteCartProductIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCartProductId>>>
+    export type DeleteCartVariantIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCartVariantId>>>
 
-    export type DeleteCartProductIdMutationError = void
+    export type DeleteCartVariantIdMutationError = void
 
     /**
  * @summary Удалить товар из корзины
  */
-export const useDeleteCartProductId = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCartProductId>>, TError,{productId: number}, TContext>, }
+export const useDeleteCartVariantId = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCartVariantId>>, TError,{variantId: number}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof deleteCartProductId>>,
+        Awaited<ReturnType<typeof deleteCartVariantId>>,
         TError,
-        {productId: number},
+        {variantId: number},
         TContext
       > => {
-      return useMutation(getDeleteCartProductIdMutationOptions(options), queryClient);
+      return useMutation(getDeleteCartVariantIdMutationOptions(options), queryClient);
     }

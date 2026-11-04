@@ -536,16 +536,14 @@ formData.append(`categoryId`, postCommodityCreateProductBody.categoryId.toString
 if(postCommodityCreateProductBody.brandName !== undefined && postCommodityCreateProductBody.brandName !== null) {
  formData.append(`brandName`, postCommodityCreateProductBody.brandName);
  }
-postCommodityCreateProductBody.sizes.forEach(value => formData.append(`sizes`, value));
-postCommodityCreateProductBody.colors.forEach(value => formData.append(`colors`, value));
+if(postCommodityCreateProductBody.variants !== undefined) {
+ postCommodityCreateProductBody.variants.forEach(value => formData.append(`variants`, JSON.stringify(value)));
+ }
 if(postCommodityCreateProductBody.material !== undefined && postCommodityCreateProductBody.material !== null) {
  formData.append(`material`, postCommodityCreateProductBody.material);
  }
 formData.append(`gender`, postCommodityCreateProductBody.gender);
 formData.append(`season`, postCommodityCreateProductBody.season);
-if(postCommodityCreateProductBody.stockCount !== undefined) {
- formData.append(`stockCount`, postCommodityCreateProductBody.stockCount.toString())
- }
 
 postCommodityCreateProductBody.images.forEach(value => formData.append(`images`, value));
 

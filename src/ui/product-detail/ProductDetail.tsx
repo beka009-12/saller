@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
+import type { ProductVariant } from "@/src/api/generated/models";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -204,9 +205,6 @@ const ProductDetail = ({ id }: ProductDetailProps) => {
           {/* Title */}
           <div className={scss.titleBlock}>
             <h1>{product.title}</h1>
-            {product.sku && (
-              <span className={scss.sku}>SKU: {product.sku}</span>
-            )}
           </div>
 
           {/* Price */}
@@ -282,8 +280,22 @@ const ProductDetail = ({ id }: ProductDetailProps) => {
             </div>
           )}
 
+          {/* Stock per variant */}
+          {(product.variants?.length ?? 0) > 0 && (
+            <div className={scss.section}>
+              <div className={scss.sectionLabel}>Остатки</div>
+              <div className={scss.sizeRow}>
+                {product.variants!.map((v: ProductVariant) => (
+                  <span key={v.id} className={scss.sizeChip}>
+                    {v.size} · {v.color}: {v.stockCount ?? 0} шт.
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Attributes */}
-          {(product.material || product.sku) && (
+          {product.material && (
             <div className={scss.section}>
               <div className={scss.sectionLabel}>Характеристики</div>
               <div className={scss.attrList}>
@@ -291,12 +303,6 @@ const ProductDetail = ({ id }: ProductDetailProps) => {
                   <div className={scss.attrRow}>
                     <span>Материал</span>
                     <span>{product.material}</span>
-                  </div>
-                )}
-                {product.sku && (
-                  <div className={scss.attrRow}>
-                    <span>SKU</span>
-                    <span className={scss.mono}>{product.sku}</span>
                   </div>
                 )}
               </div>

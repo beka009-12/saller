@@ -6,12 +6,17 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { CartItemProduct } from './cartItemProduct';
+import type { CartItemVariant } from './cartItemVariant';
 
 export interface CartItem {
   id?: number;
   userId?: number;
   productId?: number;
+  variantId?: number;
   quantity?: number;
+  /** Цена за штуку, которую спишут при оформлении */
+  unitPrice?: number;
   createdAt?: string;
   product?: CartItemProduct;
+  variant?: CartItemVariant;
 }

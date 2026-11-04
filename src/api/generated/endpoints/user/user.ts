@@ -190,3 +190,65 @@ export const usePutUserProfile = <TError = void,
       > => {
       return useMutation(getPutUserProfileMutationOptions(options), queryClient);
     }
+    /**
+ * Личные данные стираются, заказы и платежи остаются. Магазины и товары продавца снимаются с витрины.
+ * @summary Удалить аккаунт текущего пользователя
+ */
+export const deleteUserProfile = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/user/profile`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+export const getDeleteUserProfileMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteUserProfile>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof deleteUserProfile>>, TError,void, TContext> => {
+
+const mutationKey = ['deleteUserProfile'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteUserProfile>>, void> = () => {
+
+
+          return  deleteUserProfile()
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteUserProfileMutationResult = NonNullable<Awaited<ReturnType<typeof deleteUserProfile>>>
+
+    export type DeleteUserProfileMutationError = void
+
+    /**
+ * @summary Удалить аккаунт текущего пользователя
+ */
+export const useDeleteUserProfile = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteUserProfile>>, TError,void, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteUserProfile>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getDeleteUserProfileMutationOptions(options), queryClient);
+    }

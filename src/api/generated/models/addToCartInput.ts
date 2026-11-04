@@ -7,7 +7,7 @@
  */
 
 export interface AddToCartInput {
-  productId: number;
+  variantId: number;
   /** @minimum 1 */
   quantity?: number;
 }

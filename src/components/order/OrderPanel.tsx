@@ -166,7 +166,14 @@ const OrderPanel: FC<Props> = ({ order, reduce }) => {
               <tbody>
                 {order.items.map((item) => (
                   <tr key={item.id} className={scss.itemRow}>
-                    <td className={scss.itemTitle}>{item.product.title}</td>
+                    <td className={scss.itemTitle}>
+                      {item.product.title}
+                      {(item.sizeAtBuy || item.colorAtBuy) && (
+                        <div className={scss.itemOption}>
+                          {[item.sizeAtBuy, item.colorAtBuy].filter(Boolean).join(" · ")}
+                        </div>
+                      )}
+                    </td>
                     <td className={scss.itemQty}>×{item.quantity}</td>
                     <td className={scss.itemPrice}>
                       {fmt(Number(item.priceAtBuy) * item.quantity)}

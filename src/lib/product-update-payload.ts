@@ -2,6 +2,7 @@ import type {
   CreateProductInput,
   CreateProductInputGender,
   CreateProductInputSeason,
+  ProductVariantInput,
 } from "@/src/api/generated/models";
 
 export interface ProductEditForm {
@@ -9,13 +10,11 @@ export interface ProductEditForm {
   description: string;
   price: string;
   newPrice: string;
-  stockCount: string;
   brandName: string;
   material: string;
   gender: CreateProductInputGender | "";
   season: CreateProductInputSeason | "";
-  sizes: string[];
-  colors: string[];
+  variants: ProductVariantInput[];
 }
 
 // null clears a value on the server, undefined would leave the old one in place
@@ -29,12 +28,10 @@ export function buildProductUpdatePayload(
     description: form.description.trim(),
     price: Number(form.price),
     newPrice: form.newPrice ? Number(form.newPrice) : null,
-    stockCount: form.stockCount === "" ? undefined : Number(form.stockCount),
     brandName: form.brandName.trim() || null,
     material: form.material.trim() || null,
     gender: form.gender || "UNISEX",
     season: form.season || "ALL_SEASON",
-    sizes: form.sizes,
-    colors: form.colors,
+    variants: form.variants,
   };
 }

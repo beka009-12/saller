@@ -17,6 +17,8 @@ import { IMAGE_INPUT_ACCEPT, MAX_PRODUCT_IMAGES, splitImageFiles } from "@/src/l
 import { buildProductUpdatePayload } from "@/src/lib/product-update-payload";
 import ColorPicker from "@/src/components/product/ColorPicker";
 import SizePicker from "@/src/components/product/SizePicker";
+import VariantStockTable from "@/src/components/product/VariantStockTable";
+import { buildVariantInputs, draftsFromVariants, type VariantDrafts } from "@/src/lib/product-variants";
 import toast from "react-hot-toast";
 import scss from "./UpdateModal.module.scss";
 
@@ -54,13 +56,13 @@ const UpdateModal: FC<Props> = ({ productId, onClose }) => {
   const [description, setDescription] = useState("");
   const [price,       setPrice]       = useState("");
   const [newPrice,    setNewPrice]    = useState("");
-  const [stockCount,  setStockCount]  = useState("");
   const [brandName,   setBrandName]   = useState("");
   const [material,    setMaterial]    = useState("");
   const [gender,      setGender]      = useState<Gender>("");
   const [season,      setSeason]      = useState<Season>("");
   const [sizes,       setSizes]       = useState<string[]>([]);
   const [colors,      setColors]      = useState<string[]>([]);
+  const [stock,       setStock]       = useState<VariantDrafts>({});
   const [previews,    setPreviews]    = useState<string[]>([]);
   const [newImages,   setNewImages]   = useState<File[]>([]);
   const [imageToDelete, setImageToDelete] = useState<number | null>(null);
@@ -73,13 +75,13 @@ const UpdateModal: FC<Props> = ({ productId, onClose }) => {
     setDescription(p.description ?? "");
     setPrice(String(p.price ?? ""));
     setNewPrice(p.newPrice ? String(p.newPrice) : "");
-    setStockCount(String(p.stockCount ?? ""));
     setBrandName(p.brandName ?? "");
     setMaterial(p.material ?? "");
     setGender((p.gender ?? "") as Gender);
     setSeason((p.season ?? "") as Season);
     setSizes(p.sizes ?? []);
     setColors(p.colors ?? []);
+    setStock(draftsFromVariants(p.variants));
   }, [data]);
 
   const priceError =
@@ -131,7 +133,17 @@ const UpdateModal: FC<Props> = ({ productId, onClose }) => {
       await updateProduct({
         id: productId,
         data: buildProductUpdatePayload(
-          { title, description, price, newPrice, stockCount, brandName, material, gender, season, sizes, colors },
+          {
+            title,
+            description,
+            price,
+            newPrice,
+            brandName,
+            material,
+            gender,
+            season,
+            variants: buildVariantInputs(sizes, colors, stock),
+          },
           data?.product?.categoryId ?? 0,
         ),
       });
@@ -260,15 +272,6 @@ const UpdateModal: FC<Props> = ({ productId, onClose }) => {
                     />
                     {priceError && <span className={scss.errorMsg}>{priceError}</span>}
                   </div>
-                  <div className={scss.field}>
-                    <label>Остаток</label>
-                    <input
-                      type="number"
-                      value={stockCount}
-                      onChange={(e) => setStockCount(e.target.value)}
-                      placeholder="0"
-                    />
-                  </div>
                 </div>
 
                 <div className={scss.row}>
@@ -324,6 +327,12 @@ const UpdateModal: FC<Props> = ({ productId, onClose }) => {
                   Цвета * <span className={scss.hint}>(выберите из палитры или введите название)</span>
                 </div>
                 <ColorPicker value={colors} onChange={setColors} />
+              </div>
+
+              {/* ── Stock ── */}
+              <div className={scss.section}>
+                <div className={scss.sectionLabel}>Остатки *</div>
+                <VariantStockTable sizes={sizes} colors={colors} value={stock} onChange={setStock} />
               </div>
 
               {/* ── Actions ── */}

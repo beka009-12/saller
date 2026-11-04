@@ -7,6 +7,7 @@
  */
 import type { CreateProductInputGender } from './createProductInputGender';
 import type { CreateProductInputSeason } from './createProductInputSeason';
+import type { ProductVariantInput } from './productVariantInput';
 
 export interface CreateProductInput {
   title: string;
@@ -17,11 +18,10 @@ export interface CreateProductInput {
   categoryId: number;
   /** @nullable */
   brandName?: string | null;
-  sizes: string[];
-  colors: string[];
+  /** @minItems 1 */
+  variants?: ProductVariantInput[];
   /** @nullable */
   material?: string | null;
   gender: CreateProductInputGender;
   season: CreateProductInputSeason;
-  stockCount?: number;
 }

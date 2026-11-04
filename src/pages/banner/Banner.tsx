@@ -15,9 +15,17 @@ import {
   canCancelBanner,
   type BannerDisplayStatus,
 } from "@/src/lib/banner-status";
+import {
+  bannerFormError,
+  buildBannerPayload,
+  promotionLabel,
+  type BannerFormState,
+  type PromotionChoice,
+} from "@/src/lib/banner-form";
 import { useGetCommodityMyProducts } from "@/src/api/generated/endpoints/product/product";
+import { usePostUploadFile } from "@/src/api/generated/endpoints/upload/upload";
 import { useCurrentSeller } from "@/src/hooks/use-current-seller";
-import type { CreateBannerInput } from "@/src/api/generated/models";
+import type { BannerTheme } from "@/src/api/generated/models";
 import {
   Plus,
   Megaphone,
@@ -32,20 +40,21 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 
-type PromoType = "PERCENT" | "FIXED_PRICE" | "BUY_ONE_GET" | "SEASONAL";
-
-const PROMO_LABELS: Record<PromoType, string> = {
+const PROMOTION_LABELS: Record<PromotionChoice, string> = {
   PERCENT: "Скидка %",
   FIXED_PRICE: "Фикс. цена",
-  BUY_ONE_GET: "1+1",
-  SEASONAL: "Сезонная",
+  NONE: "Без скидки",
 };
 
-const COLORS = [
-  "#5533eb", "#ef4444", "#f97316", "#22c55e",
-  "#3b82f6", "#a855f7", "#ec4899", "#14b8a6",
-  "#f59e0b", "#0ea5e9",
+const THEMES: { value: BannerTheme; label: string; swatch: string }[] = [
+  { value: "RED", label: "Красная", swatch: "#ef4444" },
+  { value: "DARK", label: "Тёмная", swatch: "#18181b" },
+  { value: "LIGHT", label: "Светлая", swatch: "#e5e7eb" },
+  { value: "ACCENT", label: "Фирменная", swatch: "#5533eb" },
 ];
+
+const themeSwatch = (theme?: BannerTheme) =>
+  THEMES.find((t) => t.value === theme)?.swatch ?? THEMES[0].swatch;
 
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("ru-RU", {
@@ -62,21 +71,14 @@ const statusMeta: Record<BannerDisplayStatus, { label: string; cls: string; icon
   FINISHED: { label: "Завершён", cls: scss.pending, icon: Calendar },
 };
 
-interface FormState extends Omit<CreateBannerInput, "productIds"> {
-  productIds: number[];
-}
-
-const defaultForm = (): FormState => ({
+const defaultForm = (): BannerFormState => ({
   title: "",
-  accent: "",
-  description: "",
-  decoNum: "",
-  promoTag: "",
-  color: "#5533eb",
-  promoType: "PERCENT" as PromoType,
-  discount: undefined,
-  fixedPrice: undefined,
-  deadline: "",
+  subtitle: "",
+  imageUrl: "",
+  theme: "RED",
+  promotionType: "PERCENT",
+  value: "",
+  endAt: "",
   productIds: [],
   promoCode: "",
 });
@@ -90,9 +92,10 @@ const BannerPage: FC = () => {
   const { mutate: cancelBanner, isPending: canceling } = usePatchBannerIdCancel();
   const { data: productsData } = useGetCommodityMyProducts();
   const { mutate: createBanner, isPending } = usePostBannerStoreId();
+  const { mutateAsync: uploadFile, isPending: imageUploading } = usePostUploadFile();
 
   const [showModal, setShowModal] = useState(false);
-  const [form, setForm] = useState<FormState>(defaultForm());
+  const [form, setForm] = useState<BannerFormState>(defaultForm());
   const [bannerToCancel, setBannerToCancel] = useState<number | null>(null);
 
   const banners = myBanners?.banners ?? [];
@@ -125,7 +128,7 @@ const BannerPage: FC = () => {
     );
   };
 
-  const update = <K extends keyof FormState>(key: K, val: FormState[K]) =>
+  const update = <K extends keyof BannerFormState>(key: K, val: BannerFormState[K]) =>
     setForm((f) => ({ ...f, [key]: val }));
 
   const toggleProduct = (id: number) => {
@@ -137,37 +140,29 @@ const BannerPage: FC = () => {
     }));
   };
 
+  const handleImageChange = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const { url } = await uploadFile({ data: { file } });
+      update("imageUrl", url ?? "");
+    } catch (error) {
+      toast.error(apiErrorMessage(error, "Не удалось загрузить картинку"));
+    }
+  };
+
   const handleSubmit = () => {
     if (!storeId) {
       toast.error("Магазин не найден");
       return;
     }
-    if (!form.title || !form.deadline || form.productIds.length === 0) {
-      toast.error("Заполните обязательные поля");
+    const formError = bannerFormError(form);
+    if (formError) {
+      toast.error(formError);
       return;
     }
 
-    const payload: CreateBannerInput = {
-      title: form.title,
-      accent: form.accent,
-      description: form.description,
-      decoNum: form.decoNum,
-      promoTag: form.promoTag,
-      color: form.color,
-      promoType: form.promoType,
-      deadline: form.deadline,
-      productIds: form.productIds,
-      ...(form.promoType === "PERCENT" && form.discount
-        ? { discount: form.discount }
-        : {}),
-      ...(form.promoType === "FIXED_PRICE" && form.fixedPrice
-        ? { fixedPrice: form.fixedPrice }
-        : {}),
-      ...(form.promoCode ? { promoCode: form.promoCode } : {}),
-    };
-
     createBanner(
-      { storeId, data: payload },
+      { storeId, data: buildBannerPayload(form) },
       {
         onSuccess: () => {
           toast.success("Баннер отправлен на проверку");
@@ -254,10 +249,10 @@ const BannerPage: FC = () => {
                   <div className={scss.bannerTop}>
                     <div
                       className={scss.colorDot}
-                      style={{ background: banner.color ?? "#5533eb" }}
+                      style={{ background: themeSwatch(banner.theme) }}
                     />
                     <p className={scss.bannerTitle}>{banner.title}</p>
-                    <p className={scss.bannerAccent}>{banner.accent}</p>
+                    <p className={scss.bannerAccent}>{banner.subtitle}</p>
                     <span className={`${scss.statusBadge} ${s.cls}`}>
                       <Icon size={11} />
                       {s.label}
@@ -267,20 +262,19 @@ const BannerPage: FC = () => {
                   <div className={scss.bannerMeta}>
                     <span className={scss.metaChip}>
                       <Tag size={11} />
-                      {PROMO_LABELS[banner.promoType as PromoType] ?? banner.promoType}
+                      {promotionLabel(banner.promotion)}
                     </span>
                     <span className={scss.metaChip}>
                       <Package size={11} />
-                      {banner.products?.length ?? 0} товаров
+                      {banner.promotion?.products?.length ?? 0} товаров
                     </span>
                   </div>
 
                   <div className={scss.bannerFoot}>
                     <span>
                       <Calendar size={11} style={{ marginRight: 4, verticalAlign: "middle" }} />
-                      до {fmtDate(banner.deadline ?? "")}
+                      до {fmtDate(banner.slot?.endAt ?? "")}
                     </span>
-                    <span>{banner.promoTag}</span>
                   </div>
 
                   {banner.rejectReason && (
@@ -316,167 +310,148 @@ const BannerPage: FC = () => {
             </div>
 
             <div className={scss.modalBody}>
-              {/* Title + Accent */}
-              <div className={scss.fieldRow}>
-                <div className={scss.field}>
-                  <label>Заголовок *</label>
-                  <input
-                    placeholder="Летняя распродажа"
-                    value={form.title}
-                    onChange={(e) => update("title", e.target.value)}
-                  />
-                </div>
-                <div className={scss.field}>
-                  <label>Акцент</label>
-                  <input
-                    placeholder="−30% на всё"
-                    value={form.accent}
-                    onChange={(e) => update("accent", e.target.value)}
-                  />
-                </div>
-              </div>
-
-              {/* Description */}
               <div className={scss.field}>
-                <label>Описание</label>
-                <textarea
-                  placeholder="Подробнее об акции..."
-                  value={form.description}
-                  onChange={(e) => update("description", e.target.value)}
+                <label htmlFor="banner-title">Заголовок *</label>
+                <input
+                  id="banner-title"
+                  placeholder="Летняя распродажа"
+                  value={form.title}
+                  onChange={(e) => update("title", e.target.value)}
                 />
               </div>
 
-              {/* DecoNum + PromoTag */}
-              <div className={scss.fieldRow}>
-                <div className={scss.field}>
-                  <label>Деко-число</label>
-                  <input
-                    placeholder="30"
-                    value={form.decoNum}
-                    onChange={(e) => update("decoNum", e.target.value)}
-                  />
-                </div>
-                <div className={scss.field}>
-                  <label>Промо-тег</label>
-                  <input
-                    placeholder="SALE"
-                    value={form.promoTag}
-                    onChange={(e) => update("promoTag", e.target.value)}
-                  />
-                </div>
-              </div>
-
-              {/* PromoType */}
               <div className={scss.field}>
-                <label>Тип акции *</label>
+                <label htmlFor="banner-subtitle">Подзаголовок</label>
+                <textarea
+                  id="banner-subtitle"
+                  placeholder="Подробнее об акции..."
+                  value={form.subtitle}
+                  onChange={(e) => update("subtitle", e.target.value)}
+                />
+              </div>
+
+              <div className={scss.field}>
+                <label>Скидка *</label>
                 <div className={scss.promoTabs}>
-                  {(["PERCENT", "FIXED_PRICE", "BUY_ONE_GET", "SEASONAL"] as PromoType[]).map(
-                    (t) => (
-                      <button
-                        key={t}
-                        type="button"
-                        className={`${scss.promoTab} ${form.promoType === t ? scss.activeTab : ""}`}
-                        onClick={() => update("promoType", t)}
-                      >
-                        {PROMO_LABELS[t]}
-                      </button>
-                    ),
-                  )}
+                  {(Object.keys(PROMOTION_LABELS) as PromotionChoice[]).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      className={`${scss.promoTab} ${form.promotionType === t ? scss.activeTab : ""}`}
+                      onClick={() => update("promotionType", t)}
+                    >
+                      {PROMOTION_LABELS[t]}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {/* Conditional discount / fixedPrice */}
-              {form.promoType === "PERCENT" && (
+              {form.promotionType !== "NONE" && (
                 <div className={scss.field}>
-                  <label>Скидка % (1–99)</label>
+                  <label htmlFor="banner-value">
+                    {form.promotionType === "PERCENT" ? "Скидка % (1–90)" : "Цена по акции (сом)"}
+                  </label>
                   <input
+                    id="banner-value"
                     type="number"
                     min={1}
-                    max={99}
-                    placeholder="20"
-                    value={form.discount ?? ""}
-                    onChange={(e) => update("discount", Number(e.target.value))}
+                    max={form.promotionType === "PERCENT" ? 90 : undefined}
+                    placeholder={form.promotionType === "PERCENT" ? "20" : "9990"}
+                    value={form.value}
+                    onChange={(e) => update("value", e.target.value)}
                   />
                 </div>
               )}
 
-              {form.promoType === "FIXED_PRICE" && (
-                <div className={scss.field}>
-                  <label>Фиксированная цена (сом)</label>
-                  <input
-                    type="number"
-                    placeholder="9990"
-                    value={form.fixedPrice ?? ""}
-                    onChange={(e) => update("fixedPrice", Number(e.target.value))}
-                  />
-                </div>
-              )}
-
-              {/* Deadline */}
               <div className={scss.field}>
-                <label>Дедлайн *</label>
+                <label htmlFor="banner-end">Дата окончания *</label>
                 <input
+                  id="banner-end"
                   type="datetime-local"
-                  value={form.deadline}
-                  onChange={(e) => update("deadline", e.target.value)}
+                  value={form.endAt}
+                  onChange={(e) => update("endAt", e.target.value)}
                 />
               </div>
 
-              {/* Color */}
               <div className={scss.field}>
-                <label>Цвет баннера</label>
+                <label>Тема баннера</label>
                 <div className={scss.colorRow}>
-                  {COLORS.map((c) => (
-                    <div
-                      key={c}
-                      className={`${scss.colorSwatch} ${form.color === c ? scss.selected : ""}`}
-                      style={{ background: c }}
-                      onClick={() => update("color", c)}
+                  {THEMES.map((t) => (
+                    <button
+                      key={t.value}
+                      type="button"
+                      title={t.label}
+                      aria-label={t.label}
+                      aria-pressed={form.theme === t.value}
+                      className={`${scss.colorSwatch} ${form.theme === t.value ? scss.selected : ""}`}
+                      style={{ background: t.swatch }}
+                      onClick={() => update("theme", t.value)}
                     />
                   ))}
                 </div>
               </div>
 
-              {/* Products */}
               <div className={scss.field}>
-                <label>Товары * ({form.productIds.length} выбрано)</label>
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: 6,
-                    maxHeight: 160,
-                    overflowY: "auto",
-                  }}
-                >
-                  {products.map((p: any) => {
-                    const sel = form.productIds.includes(p.id);
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        className={`${scss.promoTab} ${sel ? scss.activeTab : ""}`}
-                        onClick={() => toggleProduct(p.id)}
-                      >
-                        {p.title?.slice(0, 22)}
-                        {p.title?.length > 22 ? "…" : ""}
-                      </button>
-                    );
-                  })}
-                  {products.length === 0 && (
-                    <span style={{ fontSize: 12, color: "#888" }}>
-                      Нет доступных товаров
-                    </span>
-                  )}
-                </div>
+                <label htmlFor="banner-image">Картинка (необязательно)</label>
+                <input
+                  id="banner-image"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  disabled={imageUploading}
+                  onChange={(e) => handleImageChange(e.target.files?.[0])}
+                />
+                {form.imageUrl && (
+                  <button
+                    type="button"
+                    className={scss.promoTab}
+                    onClick={() => update("imageUrl", "")}
+                  >
+                    Убрать картинку
+                  </button>
+                )}
               </div>
+
+              {form.promotionType !== "NONE" && (
+                <div className={scss.field}>
+                  <label>Товары * ({form.productIds.length} выбрано)</label>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: 6,
+                      maxHeight: 160,
+                      overflowY: "auto",
+                    }}
+                  >
+                    {products.map((p: any) => {
+                      const sel = form.productIds.includes(p.id);
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          className={`${scss.promoTab} ${sel ? scss.activeTab : ""}`}
+                          onClick={() => toggleProduct(p.id)}
+                        >
+                          {p.title?.slice(0, 22)}
+                          {p.title?.length > 22 ? "…" : ""}
+                        </button>
+                      );
+                    })}
+                    {products.length === 0 && (
+                      <span style={{ fontSize: 12, color: "#888" }}>
+                        Нет доступных товаров
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {/* Promo code */}
               <div className={scss.field}>
                 <label>Промокод (необязательно)</label>
                 <input
                   placeholder="SUMMER10"
-                  value={form.promoCode ?? ""}
+                  value={form.promoCode}
                   onChange={(e) => update("promoCode", e.target.value)}
                 />
               </div>
@@ -492,7 +467,7 @@ const BannerPage: FC = () => {
               <button
                 className={scss.submitBtn}
                 onClick={handleSubmit}
-                disabled={isPending}
+                disabled={isPending || imageUploading}
               >
                 {isPending ? "Создание..." : "Создать баннер"}
               </button>

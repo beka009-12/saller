@@ -43,8 +43,8 @@ import { customInstance } from '../../../index';
 
 /**
  * Возвращает до 5 активных баннеров в случайном порядке.
-Фильтры (все обязательны): isActive=true, status=APPROVED,
-deadline > now, slot.isPaid=true, slot.endAt > now.
+Фильтры (все обязательны): status=APPROVED,
+slot.paidAt заполнен, slot.startAt <= now <= slot.endAt.
 Результат перемешивается (Math.random) и обрезается до 5 штук.
 
  * @summary Получить активные баннеры
@@ -393,8 +393,8 @@ export function useGetBannerStoreId<TData = Awaited<ReturnType<typeof getBannerS
 5. BUY_ONE_GET / SEASONAL — newPrice не изменяется.
 Деактивированный магазин создавать баннеры не может (403).
 6. Промокод: slotPrice = 500 - (500 * promo.discount / 100).
-7. Если slotPrice === 0 — slot.isPaid сразу true.
-8. Созданный баннер имеет статус PENDING, isActive=false.
+7. Если slotPrice === 0 — slot.paidAt заполняется сразу.
+8. Созданный баннер имеет статус PENDING.
 
  * @summary Создать баннер для магазина
  */
@@ -524,7 +524,7 @@ export const usePatchBannerIdApprove = <TError = ErrorResponse,
       return useMutation(getPatchBannerIdApproveMutationOptions(options), queryClient);
     }
     /**
- * Переводит баннер в статус REJECTED, isActive=false, сохраняет rejectReason.
+ * Переводит баннер в статус REJECTED, сохраняет rejectReason.
 Внимание: 404 не обрабатывается в контроллере — несуществующий id вернёт 500.
 
  * @summary Отклонить баннер (admin)

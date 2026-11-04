@@ -7,10 +7,8 @@
  */
 
 /**
- * - PERCENT — скидка в процентах (требует discount), newPrice = price - (price * discount / 100)
-- FIXED_PRICE — фиксированная цена (требует fixedPrice), newPrice = fixedPrice
-- BUY_ONE_GET — newPrice не пересчитывается
-- SEASONAL — newPrice не пересчитывается
+ * - PERCENT — value это скидка в процентах, от 1 до 90
+- FIXED_PRICE — value это цена в сомах, ниже цены каждого товара
 
  */
 export type PromoType = typeof PromoType[keyof typeof PromoType];
@@ -19,6 +17,4 @@ export type PromoType = typeof PromoType[keyof typeof PromoType];
 export const PromoType = {
   PERCENT: 'PERCENT',
   FIXED_PRICE: 'FIXED_PRICE',
-  BUY_ONE_GET: 'BUY_ONE_GET',
-  SEASONAL: 'SEASONAL',
 } as const;

@@ -12,15 +12,12 @@ const inTenDays = () => new Date(Date.now() + 10 * 24 * 3600 * 1000).toISOString
 const banner = (overrides = {}) => ({
   id: 1,
   title: "Распродажа",
-  accent: "−20%",
-  promoType: "PERCENT",
-  promoTag: "SALE",
-  color: "#5533eb",
+  subtitle: "Только неделю",
+  theme: "RED",
   status: "PENDING",
   rejectReason: null,
-  deadline: inTenDays(),
-  products: [],
-  slot: { isPaid: false },
+  promotion: { type: "PERCENT", value: "20.00", products: [] },
+  slot: { paidAt: null, endAt: inTenDays() },
   ...overrides,
 });
 
@@ -71,6 +68,45 @@ describe("Banners page", () => {
     await user.click(screen.getByRole("button", { name: "Да, отменить" }));
 
     await waitFor(() => expect(apiCalls("PATCH /banner/1/cancel")).toHaveLength(1));
+  });
+
+  it("shows the discount from the promotion", async () => {
+    renderWithClient(<BannerPage />);
+
+    expect(await screen.findByText("−20%")).toBeInTheDocument();
+  });
+
+  it("creates a plain ad without products or a discount", async () => {
+    const user = userEvent.setup();
+    mockRoutes({
+      ...routes([]),
+      "POST /banner/1": () => ({ banner: { id: 2 } }),
+    });
+    renderWithClient(<BannerPage />);
+
+    await user.click((await screen.findAllByRole("button", { name: "Создать баннер" }))[0]);
+    await user.type(screen.getByLabelText("Заголовок *"), "Новая коллекция");
+    await user.click(screen.getByRole("button", { name: "Без скидки" }));
+    await user.type(screen.getByLabelText("Дата окончания *"), "2030-01-01T10:00");
+    const submit = screen.getAllByRole("button", { name: "Создать баннер" }).at(-1)!;
+    await user.click(submit);
+
+    await waitFor(() => expect(apiCalls("POST /banner/1")).toHaveLength(1));
+    expect(apiCalls("POST /banner/1")[0]).toMatchObject({
+      data: { title: "Новая коллекция", endAt: "2030-01-01T10:00", theme: "RED" },
+    });
+  });
+
+  it("does not ask for products until a discount is chosen", async () => {
+    const user = userEvent.setup();
+    renderWithClient(<BannerPage />);
+
+    await user.click((await screen.findAllByRole("button", { name: "Создать баннер" }))[0]);
+    expect(screen.getByText(/Товары \*/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Без скидки" }));
+
+    expect(screen.queryByText(/Товары \*/)).not.toBeInTheDocument();
   });
 
   it("offers no withdrawal for a rejected banner", async () => {

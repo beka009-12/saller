@@ -6,43 +6,28 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { BannerItemStore } from './bannerItemStore';
-import type { BannerProductEntry } from './bannerProductEntry';
+import type { BannerPromotion } from './bannerPromotion';
 import type { BannerSlot } from './bannerSlot';
 import type { BannerStatus } from './bannerStatus';
-import type { PromoType } from './promoType';
+import type { BannerTheme } from './bannerTheme';
 
 export interface BannerItem {
   id?: number;
   storeId?: number;
+  /** @nullable */
+  promotionId?: number | null;
   title?: string;
-  accent?: string;
-  description?: string;
-  decoNum?: string;
-  promoTag?: string;
-  /** HEX-цвет баннера */
-  color?: string;
-  promoType?: PromoType;
-  /**
-     * Процент скидки. Заполнен только при promoType=PERCENT
-     * @nullable
-     */
-  discount?: number | null;
-  /**
-     * Фиксированная цена. Заполнена только при promoType=FIXED_PRICE
-     * @nullable
-     */
-  fixedPrice?: number | null;
-  deadline?: string;
-  isActive?: boolean;
+  /** @nullable */
+  subtitle?: string | null;
+  /** @nullable */
+  imageUrl?: string | null;
+  theme?: BannerTheme;
   status?: BannerStatus;
   /** @nullable */
   rejectReason?: string | null;
   createdAt?: string;
   /** Присутствует только в ответе GET /banner/active */
   store?: BannerItemStore;
-  /** POST /banner/:storeId — все переданные товары.
-  GET /banner/active — максимум 3 товара (take: 3).
-   */
-  products?: BannerProductEntry[];
+  promotion?: BannerPromotion | null;
   slot?: BannerSlot;
 }

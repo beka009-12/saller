@@ -10,6 +10,7 @@ export type BannerStatus = typeof BannerStatus[keyof typeof BannerStatus];
 
 
 export const BannerStatus = {
+  DRAFT: 'DRAFT',
   PENDING: 'PENDING',
   APPROVED: 'APPROVED',
   REJECTED: 'REJECTED',

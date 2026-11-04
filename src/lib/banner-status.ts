@@ -7,8 +7,7 @@ export type BannerDisplayStatus =
 
 interface BannerStatusInput {
   status?: string;
-  deadline?: string;
-  slot?: { isPaid?: boolean } | null;
+  slot?: { paidAt?: string | null; endAt?: string } | null;
 }
 
 export function bannerDisplayStatus(
@@ -16,10 +15,10 @@ export function bannerDisplayStatus(
   now: Date = new Date(),
 ): BannerDisplayStatus {
   if (banner.status === "REJECTED") return "REJECTED";
-  if (banner.deadline && new Date(banner.deadline) <= now) return "FINISHED";
+  if (banner.slot?.endAt && new Date(banner.slot.endAt) <= now) return "FINISHED";
   if (banner.status === "PENDING") return "PENDING";
   // Buyers only see a banner once its slot is paid
-  return banner.slot?.isPaid ? "ACTIVE" : "AWAITING_PAYMENT";
+  return banner.slot?.paidAt ? "ACTIVE" : "AWAITING_PAYMENT";
 }
 
 export function canCancelBanner(banner: BannerStatusInput, now: Date = new Date()): boolean {

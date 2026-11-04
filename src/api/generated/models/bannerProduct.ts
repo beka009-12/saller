@@ -5,6 +5,7 @@
  * API for my startup
  * OpenAPI spec version: 1.0.0
  */
+import type { ProductImage } from './productImage';
 
 export interface BannerProduct {
   id?: number;
@@ -12,9 +13,9 @@ export interface BannerProduct {
   /** Оригинальная цена (Decimal → string из Prisma) */
   price?: string;
   /**
-     * Пересчитанная цена после применения акции. null если promoType не влияет на цену
+     * Цена со скидкой
      * @nullable
      */
   newPrice?: string | null;
-  images?: string[];
+  productImages?: ProductImage[];
 }

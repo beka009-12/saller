@@ -5,35 +5,18 @@
  * API for my startup
  * OpenAPI spec version: 1.0.0
  */
-import type { PromoType } from './promoType';
+import type { BannerTheme } from './bannerTheme';
+import type { CreateBannerPromotionInput } from './createBannerPromotionInput';
 
 export interface CreateBannerInput {
   title: string;
-  accent: string;
-  description: string;
-  decoNum: string;
-  promoTag: string;
-  color: string;
-  promoType: PromoType;
-  /**
-     * Обязателен при promoType=PERCENT
-     * @minimum 1
-     * @maximum 99
-     */
-  discount?: number;
-  /** Обязателен при promoType=FIXED_PRICE */
-  fixedPrice?: number;
-  deadline: string;
-  /**
-     * Все ID должны принадлежать магазину storeId из пути.
-  Если хотя бы один чужой или несуществующий — вернётся 400.
-
-     * @minItems 1
-     */
-  productIds: number[];
-  /** Опциональный промокод на скидку стоимости размещения.
-  Должен быть активным (isActive=true) и не истёкшим (expiresAt > now).
-  При успешном применении usedCount промокода увеличивается на 1.
-   */
+  /** @nullable */
+  subtitle?: string | null;
+  /** @nullable */
+  imageUrl?: string | null;
+  theme?: BannerTheme;
+  endAt: string;
+  promotion?: CreateBannerPromotionInput;
+  /** Промокод на скидку стоимости размещения */
   promoCode?: string;
 }

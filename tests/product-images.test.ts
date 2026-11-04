@@ -8,14 +8,10 @@ const file = (name: string, type: string, size = 10) => {
 };
 
 describe("productImageUrls", () => {
-  it("reads photos from productImages, where new products keep them", () => {
+  it("reads photos from productImages", () => {
     expect(
-      productImageUrls({ images: [], productImages: [{ url: "https://a/1.png" }, { url: "https://a/2.png" }] }),
+      productImageUrls({ productImages: [{ url: "https://a/1.png" }, { url: "https://a/2.png" }] }),
     ).toEqual(["https://a/1.png", "https://a/2.png"]);
-  });
-
-  it("falls back to the legacy images field for old products", () => {
-    expect(productImageUrls({ images: ["https://a/old.png"], productImages: [] })).toEqual(["https://a/old.png"]);
   });
 
   it("returns nothing for a product without photos", () => {

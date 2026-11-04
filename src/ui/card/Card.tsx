@@ -6,6 +6,7 @@ import CardButtons from "@/src/ui/card-buttons/CardButtons";
 import ConfirmModal from "@/src/components/ui/ConfirmModal";
 import { Product } from "@/src/api/generated/models/product";
 import { useDeleteCommodityProductDeleteId } from "@/src/api/generated/endpoints/product/product";
+import { productImageUrls } from "@/src/lib/product-images";
 import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
@@ -38,28 +39,28 @@ const Card: FC<CardProps> = ({ product, onEdit }) => {
   };
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const images = productImageUrls(product);
 
   useEffect(() => {
     const el = scrollRef.current;
-    if (!el || ((product as any).images ?? []).length <= 1) return;
+    if (!el || images.length <= 1) return;
     const handleScroll = () => {
       const index = Math.round(el.scrollLeft / el.offsetWidth);
       setActiveIndex(index);
     };
     el.addEventListener("scroll", handleScroll, { passive: true });
     return () => el.removeEventListener("scroll", handleScroll);
-  }, [(product as any).images]);
+  }, [images.length]);
 
   const price = Number(product.price ?? 0);
   const stockCount = product.stockCount ?? 0;
-  const images = (product as any).images ?? [];
 
   return (
     <div className={scss.adminCard}>
       <div className={scss.preview}>
         <div className={scss.imageContainer} ref={scrollRef}>
           {images.length > 0 ? (
-            images.map((img: string, i: number) => (
+            images.map((img, i) => (
               <img key={i} src={img} alt="" className={scss.img} />
             ))
           ) : (

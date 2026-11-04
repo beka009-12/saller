@@ -7,15 +7,12 @@ export const IMAGE_INPUT_ACCEPT = ALLOWED_IMAGE_TYPES.join(",");
 
 interface ProductWithImages {
   productImages?: { url?: string }[] | null;
-  images?: string[] | null;
 }
 
 export function productImageUrls(product: ProductWithImages): string[] {
-  const urls = (product.productImages ?? [])
+  return (product.productImages ?? [])
     .map((image) => image.url)
     .filter((url): url is string => Boolean(url));
-
-  return urls.length > 0 ? urls : (product.images ?? []);
 }
 
 export function splitImageFiles(

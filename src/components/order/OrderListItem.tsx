@@ -3,6 +3,7 @@ import { FC } from 'react';
 import { motion } from 'motion/react';
 import scss from './OrderListItem.module.scss';
 import type { OrderStatus } from '@/src/api/generated/models';
+import { ORDER_STATUS_LABEL } from '@/src/lib/order-actions';
 
 export interface ShopOrderItem {
   id: number;
@@ -20,6 +21,7 @@ export interface ShopOrder {
   deliveryPhone: string;
   deliveryAddress: string;
   deliveryMethod?: string;
+  trackingNumber?: string | null;
   items: ShopOrderItem[];
 }
 
@@ -28,15 +30,6 @@ const fmt = (n: number) =>
 
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleString('ru-RU', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-
-const STATUS_LABEL: Record<OrderStatus, string> = {
-  PENDING: 'Ожидает оплаты',
-  PAID: 'Надо отправить',
-  PROCESSING: 'В обработке',
-  SHIPPED: 'В пути',
-  COMPLETED: 'Завершён',
-  CANCELED: 'Отменён',
-};
 
 interface Props {
   order: ShopOrder;
@@ -61,7 +54,7 @@ const OrderListItem: FC<Props> = ({ order, isSelected, onClick, reduce }) => {
         <span className={scss.id}>#{order.id}</span>
         <span className={scss.name}>{order.deliveryName}</span>
         <span className={`${scss.status} ${scss[order.status]}`}>
-          {STATUS_LABEL[order.status]}
+          {ORDER_STATUS_LABEL[order.status]}
         </span>
       </div>
       <div className={scss.row2}>

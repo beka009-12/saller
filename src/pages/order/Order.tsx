@@ -2,28 +2,39 @@
 import { FC, useMemo, useState, useEffect } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Search, ShoppingBag, Clock } from 'lucide-react';
-import { useGetShopsOrders } from '@/src/api/generated/endpoints/shops/shops';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import {
+  getGetShopsOrdersQueryKey,
+  getShopsOrders,
+  useGetShopsOrdersSummary,
+} from '@/src/api/generated/endpoints/shops/shops';
+import { periodStartIso, periodStartMs } from '@/src/lib/date-range';
 import type { OrderStatus } from '@/src/api/generated/models';
 import scss from './Order.module.scss';
 import OrderList from '@/src/components/order/OrderList';
 import OrderPanel from '@/src/components/order/OrderPanel';
 import type { ShopOrder } from '@/src/components/order/OrderListItem';
 
-type WorkflowTab = 'needs_shipping' | 'in_transit' | 'completed' | 'canceled' | 'all';
-type DatePeriod  = 'today' | 'week' | 'month';
+type WorkflowTab = 'new' | 'in_work' | 'in_transit' | 'completed' | 'canceled' | 'all';
+type DatePeriod  = 'today' | 'week' | 'month' | 'all';
+type OrderCounts = Partial<Record<OrderStatus, number>>;
 
-const TABS: { value: WorkflowTab; label: string; statuses: OrderStatus[]; emoji: string }[] = [
-  { value: 'needs_shipping', label: 'Надо отправить', statuses: ['PAID'],      emoji: '⚡' },
-  { value: 'in_transit',     label: 'В пути',          statuses: ['SHIPPED'],   emoji: '🚚' },
-  { value: 'completed',      label: 'Завершённые',     statuses: ['COMPLETED'], emoji: '✓' },
-  { value: 'canceled',       label: 'Отменённые',      statuses: ['CANCELED'],  emoji: '✕' },
-  { value: 'all',            label: 'Все',             statuses: [],            emoji: '' },
+const PAGE_SIZE = 20;
+
+const TABS: { value: WorkflowTab; label: string; status?: OrderStatus; emoji: string }[] = [
+  { value: 'new',        label: 'Новые',       status: 'PENDING',    emoji: '⚡' },
+  { value: 'in_work',    label: 'В работе',    status: 'PROCESSING', emoji: '📦' },
+  { value: 'in_transit', label: 'В пути',      status: 'SHIPPED',    emoji: '🚚' },
+  { value: 'completed',  label: 'Завершённые', status: 'COMPLETED',  emoji: '✓' },
+  { value: 'canceled',   label: 'Отменённые',  status: 'CANCELED',   emoji: '✕' },
+  { value: 'all',        label: 'Все',                               emoji: '' },
 ];
 
 const DATE_BTNS: { value: DatePeriod; label: string }[] = [
   { value: 'today', label: 'Сегодня' },
   { value: 'week',  label: 'Неделя' },
   { value: 'month', label: 'Месяц' },
+  { value: 'all',   label: 'Всё время' },
 ];
 
 const smooth: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -113,53 +124,64 @@ const USE_MOCK = false;
 // ─────────────────────────────────────────────────────────────────────────────
 
 function getPeriodCutoff(period: DatePeriod): number {
-  const now = new Date();
-  const todayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  if (period === 'today') return todayMs;
-  if (period === 'week')  return todayMs - 6  * 24 * 60 * 60 * 1000;
-  return                         todayMs - 29 * 24 * 60 * 60 * 1000;
+  if (period === 'all')   return 0;
+  if (period === 'today') return periodStartMs(1);
+  if (period === 'week')  return periodStartMs(7);
+  return periodStartMs(30);
+}
+
+function countOrders(orders: ShopOrder[]): OrderCounts {
+  const counts: OrderCounts = {};
+  for (const order of orders) counts[order.status] = (counts[order.status] ?? 0) + 1;
+  return counts;
 }
 
 const Order: FC = () => {
   const reduce = useReducedMotion() ?? false;
 
-  const [tab,        setTab]        = useState<WorkflowTab>('needs_shipping');
-  const [period,     setPeriod]     = useState<DatePeriod>('week');
+  const [tab,        setTab]        = useState<WorkflowTab>('new');
+  const [period,     setPeriod]     = useState<DatePeriod>('all');
   const [search,     setSearch]     = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  const { data: allData }              = useGetShopsOrders(undefined);
-  const { data: filteredData, isLoading: apiLoading } = useGetShopsOrders(
-    tab !== 'all' ? { status: TABS.find(t => t.value === tab)?.statuses[0] } : undefined
+  const tabStatus = TABS.find(t => t.value === tab)?.status;
+
+  // Counts cover all time; the shortest period keeps the rest of the summary payload small
+  const { data: summary } = useGetShopsOrdersSummary({ from: periodStartIso(1) });
+
+  const ordersQuery = useInfiniteQuery({
+    queryKey: [...getGetShopsOrdersQueryKey(), 'infinite', tabStatus],
+    queryFn: ({ pageParam, signal }) =>
+      getShopsOrders({ ...(tabStatus && { status: tabStatus }), page: pageParam, limit: PAGE_SIZE }, signal),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, pages) => {
+      const loaded = pages.reduce((sum, page) => sum + (page.orders?.length ?? 0), 0);
+      return loaded < (lastPage.total ?? 0) ? pages.length + 1 : undefined;
+    },
+    enabled: !USE_MOCK,
+  });
+
+  const isLoading = USE_MOCK ? false : ordersQuery.isLoading;
+
+  const rawOrders: ShopOrder[] = useMemo(() => {
+    if (USE_MOCK) return MOCK_ORDERS.filter(o => !tabStatus || o.status === tabStatus);
+    return (ordersQuery.data?.pages.flatMap(page => page.orders ?? []) ?? []) as ShopOrder[];
+  }, [ordersQuery.data, tabStatus]);
+
+  const counts: OrderCounts = useMemo(
+    () => (USE_MOCK ? countOrders(MOCK_ORDERS) : ((summary?.counts ?? {}) as OrderCounts)),
+    [summary],
   );
 
-  const isLoading = USE_MOCK ? false : apiLoading;
-
-  // In mock mode filter client-side; in real mode use API response
-  const allOrders: ShopOrder[] = USE_MOCK
-    ? MOCK_ORDERS
-    : ((allData?.orders ?? []) as ShopOrder[]);
-
-  const rawOrders: ShopOrder[] = USE_MOCK
-    ? MOCK_ORDERS.filter(o => {
-        if (tab === 'all') return true;
-        const statuses = TABS.find(t => t.value === tab)?.statuses ?? [];
-        return statuses.includes(o.status);
-      })
-    : ((filteredData?.orders ?? []) as ShopOrder[]);
-
   const tabCounts = useMemo(() => {
-    const counts: Record<WorkflowTab, number> = {
-      needs_shipping: 0, in_transit: 0, completed: 0, canceled: 0, all: allOrders.length,
-    };
-    for (const o of allOrders) {
-      if (o.status === 'PAID')      counts.needs_shipping++;
-      if (o.status === 'SHIPPED')   counts.in_transit++;
-      if (o.status === 'COMPLETED') counts.completed++;
-      if (o.status === 'CANCELED')  counts.canceled++;
+    const result = {} as Record<WorkflowTab, number>;
+    for (const { value, status } of TABS) {
+      result[value] = status
+        ? counts[status] ?? 0
+        : Object.values(counts).reduce((sum, count) => sum + (count ?? 0), 0);
     }
-    return counts;
-  }, [allOrders]);
+    return result;
+  }, [counts]);
 
   const displayOrders = useMemo(() => {
     const cutoff = getPeriodCutoff(period);
@@ -184,8 +206,8 @@ const Order: FC = () => {
   }, [displayOrders]);
 
   const selectedOrder = displayOrders.find(o => o.id === selectedId) ?? null;
-  const paidCount     = tabCounts.needs_shipping;
-  const pendingCount  = allOrders.filter(o => o.status === 'PENDING').length;
+  const newCount      = (counts.PENDING ?? 0) + (counts.PAID ?? 0);
+  const inWorkCount   = counts.PROCESSING ?? 0;
 
   return (
     <div className={scss.page}>
@@ -198,21 +220,21 @@ const Order: FC = () => {
         <div>
           <h1>Заказы</h1>
           <p>
-            {allOrders.length} всего
+            {tabCounts.all} всего
             {USE_MOCK && <span style={{ marginLeft: 8, fontSize: 10, fontWeight: 600, color: 'var(--accent)', background: 'var(--accent-dim)', border: '1px solid var(--border-accent)', padding: '1px 7px', borderRadius: 20 }}>🧪 Mock</span>}
           </p>
         </div>
         <div className={scss.chips}>
-          {paidCount > 0 && (
+          {newCount > 0 && (
             <div className={`${scss.chip} ${scss.chipAmber}`}>
               <ShoppingBag size={12} />
-              {paidCount} надо отправить
+              {newCount} ждут подтверждения
             </div>
           )}
-          {pendingCount > 0 && (
+          {inWorkCount > 0 && (
             <div className={`${scss.chip} ${scss.chipBlue}`}>
               <Clock size={12} />
-              {pendingCount} ожидают оплаты
+              {inWorkCount} в работе
             </div>
           )}
         </div>
@@ -278,6 +300,16 @@ const Order: FC = () => {
             loading={isLoading}
             reduce={reduce}
           />
+          {ordersQuery.hasNextPage && (
+            <button
+              className={scss.loadMore}
+              type="button"
+              onClick={() => ordersQuery.fetchNextPage()}
+              disabled={ordersQuery.isFetchingNextPage}
+            >
+              Показать ещё
+            </button>
+          )}
         </div>
         <div className={scss.panelCol}>
           <OrderPanel order={selectedOrder} reduce={reduce} />

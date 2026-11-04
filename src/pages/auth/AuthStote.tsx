@@ -6,6 +6,7 @@ import { usePostShopsCreate } from "@/src/api/generated/endpoints/shops/shops";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
+import { apiErrorMessage } from "@/src/lib/api-error";
 
 interface CreateStoreReq {
   name: string;
@@ -49,11 +50,9 @@ const AuthStore: FC = () => {
       router.push("/");
     } catch (error) {
       console.error(error);
-      toast.error("Ошибка при создании магазина");
+      toast.error(apiErrorMessage(error, "Ошибка при создании магазина"));
     }
   };
-
-  const city = address.split(" ").slice(0, 3).join(" ");
 
   const detectAddress = () => {
     setLoadingAddress(true);
@@ -137,7 +136,7 @@ const AuthStore: FC = () => {
 
               <textarea
                 className={scss.textarea}
-                value={city}
+                value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Улица, дом..."
                 rows={3}
@@ -181,7 +180,7 @@ const AuthStore: FC = () => {
               disabled={isPending}
               className={scss.primaryBtn}
             >
-              {isPending ? "Создание..." : "Созить магазин"}
+              {isPending ? "Создание..." : "Создать магазин"}
             </button>
           </form>
         </div>

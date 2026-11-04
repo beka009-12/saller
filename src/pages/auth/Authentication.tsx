@@ -10,6 +10,7 @@ import {
   usePostAuthGoogleSeller,
 } from "@/src/api/generated/endpoints/auth/auth";
 import { LoginInput, RegisterInput } from "@/src/api/generated/models";
+import { apiErrorMessage } from "@/src/lib/api-error";
 import dynamic from "next/dynamic";
 
 const GoogleLogin = dynamic(
@@ -47,6 +48,7 @@ const Authentication: FC = () => {
     register: registerSignUp,
     handleSubmit: handleSubmitSignUp,
     reset: resetSignUp,
+    formState: { errors: signUpErrors },
   } = useForm<RegisterInput>();
 
   const { register: registerSignIn, handleSubmit: handleSubmitSignIn } =
@@ -64,7 +66,7 @@ const Authentication: FC = () => {
       }
     } catch (error) {
       console.error("Ошибка регистрации:", error);
-      toast.error("Не удалось зарегистрироваться. Проверьте данные.");
+      toast.error(apiErrorMessage(error, "Не удалось зарегистрироваться. Проверьте данные."));
     }
   };
 
@@ -81,7 +83,7 @@ const Authentication: FC = () => {
       }
     } catch (error) {
       console.error("Ошибка входа:", error);
-      toast.error("Неверный email или пароль.");
+      toast.error(apiErrorMessage(error, "Не удалось войти. Попробуйте позже."));
     }
   };
 
@@ -153,12 +155,15 @@ const Authentication: FC = () => {
                 <input
                   className={scss.inputs}
                   {...registerSignUp("password", {
-                    required: true,
-                    minLength: 6,
+                    required: "Введите пароль",
+                    minLength: { value: 8, message: "Пароль должен быть не короче 8 символов" },
                   })}
                   type="password"
                   placeholder="Пароль"
                 />
+                {signUpErrors.password && (
+                  <span className={scss.fieldError}>{signUpErrors.password.message}</span>
+                )}
                 <input
                   className={scss.inputs}
                   {...registerSignUp("name", { required: true })}
@@ -167,10 +172,13 @@ const Authentication: FC = () => {
                 />
                 <input
                   className={scss.inputs}
-                  {...registerSignUp("phone" as any)}
+                  {...registerSignUp("phone", { required: "Укажите телефон" })}
                   type="tel"
                   placeholder="Телефон"
                 />
+                {signUpErrors.phone && (
+                  <span className={scss.fieldError}>{signUpErrors.phone.message}</span>
+                )}
                 <button className={scss.button} type="submit">
                   Зарегистрироваться
                 </button>

@@ -8,7 +8,7 @@ import { renderWithClient } from "./helpers/render";
 
 vi.mock("@/src/api/index", async () => (await import("./helpers/api-mock")).apiModuleMock);
 
-const emptyCounts = { PENDING: 0, PAID: 0, PROCESSING: 0, SHIPPED: 0, COMPLETED: 0, CANCELED: 0 };
+const emptyCounts = { PENDING: 0, PAID: 0, PROCESSING: 0, SHIPPED: 0, COMPLETED: 0, CANCELED: 0, RETURNED: 0, REFUNDED: 0 };
 
 const shopOrder = (id: number, overrides = {}) => ({
   id,

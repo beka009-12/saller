@@ -12,7 +12,7 @@ export interface Review {
   userId?: number;
   productId?: number;
   /** @nullable */
-  storeId?: number | null;
+  orderItemId?: number | null;
   /**
      * @minimum 1
      * @maximum 5

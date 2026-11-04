@@ -63,7 +63,7 @@ describe("OrderPanel", () => {
     await waitFor(() => expect(apiCalls("PATCH /shops/orders/7/cancel")).toHaveLength(1));
   });
 
-  it.each(["SHIPPED", "COMPLETED", "CANCELED"] as const)("offers no cancellation for a %s order", (status) => {
+  it.each(["SHIPPED", "COMPLETED", "CANCELED", "RETURNED", "REFUNDED"] as const)("offers no cancellation for a %s order", (status) => {
     renderWithClient(<OrderPanel order={order({ status })} reduce />);
 
     expect(screen.queryByRole("button", { name: "Отменить заказ" })).not.toBeInTheDocument();

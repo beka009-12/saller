@@ -8,7 +8,6 @@
 
 export interface CreateReviewInput {
   productId: number;
-  storeId?: number;
   /**
      * @minimum 1
      * @maximum 5

@@ -50,11 +50,13 @@ function getTodayStartMs(): number {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
 }
 
+const NOT_REVENUE_STATUSES = ['CANCELED', 'RETURNED', 'REFUNDED'];
+
 export function filterOrdersByPeriod(orders: AnyOrder[], period: Period): AnyOrder[] {
   const days = getPeriodDays(period);
   const cutoff = getTodayStartMs() - (days - 1) * 24 * 60 * 60 * 1000;
   return orders.filter(
-    (o) => o.status !== 'CANCELED' && new Date(o.createdAt ?? '').getTime() >= cutoff
+    (o) => !NOT_REVENUE_STATUSES.includes(o.status ?? '') && new Date(o.createdAt ?? '').getTime() >= cutoff
   );
 }
 

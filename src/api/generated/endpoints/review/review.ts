@@ -28,8 +28,12 @@ import type {
   CreateReviewInput,
   DeleteReviewsId200,
   GetReviewsMy200,
+  GetReviewsPending200,
+  GetReviewsPendingParams,
   GetReviewsProductProductId200,
   GetReviewsProductProductIdParams,
+  PatchReviewsIdApprove200,
+  PatchReviewsIdReject200,
   PostReviews201
 } from '../../models';
 
@@ -139,7 +143,7 @@ export function useGetReviewsProductProductId<TData = Awaited<ReturnType<typeof 
 
 
 /**
- * @summary Оставить отзыв на товар
+ * @summary Оставить отзыв на товар (появится после одобрения администратором)
  */
 export const postReviews = (
     createReviewInput: CreateReviewInput,
@@ -189,7 +193,7 @@ const {mutation: mutationOptions} = options ?
     export type PostReviewsMutationError = void
 
     /**
- * @summary Оставить отзыв на товар
+ * @summary Оставить отзыв на товар (появится после одобрения администратором)
  */
 export const usePostReviews = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postReviews>>, TError,{data: CreateReviewInput}, TContext>, }
@@ -200,6 +204,222 @@ export const usePostReviews = <TError = void,
         TContext
       > => {
       return useMutation(getPostReviewsMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Отзывы на модерации, старые первыми (только ADMIN)
+ */
+export const getReviewsPending = (
+    params?: GetReviewsPendingParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<GetReviewsPending200>(
+      {url: `/reviews/pending`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getGetReviewsPendingQueryKey = (params?: GetReviewsPendingParams,) => {
+    return [
+    `/reviews/pending`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetReviewsPendingQueryOptions = <TData = Awaited<ReturnType<typeof getReviewsPending>>, TError = void>(params?: GetReviewsPendingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewsPending>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReviewsPendingQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReviewsPending>>> = ({ signal }) => getReviewsPending(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReviewsPending>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetReviewsPendingQueryResult = NonNullable<Awaited<ReturnType<typeof getReviewsPending>>>
+export type GetReviewsPendingQueryError = void
+
+
+export function useGetReviewsPending<TData = Awaited<ReturnType<typeof getReviewsPending>>, TError = void>(
+ params: undefined |  GetReviewsPendingParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewsPending>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReviewsPending>>,
+          TError,
+          Awaited<ReturnType<typeof getReviewsPending>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReviewsPending<TData = Awaited<ReturnType<typeof getReviewsPending>>, TError = void>(
+ params?: GetReviewsPendingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewsPending>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReviewsPending>>,
+          TError,
+          Awaited<ReturnType<typeof getReviewsPending>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReviewsPending<TData = Awaited<ReturnType<typeof getReviewsPending>>, TError = void>(
+ params?: GetReviewsPendingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewsPending>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Отзывы на модерации, старые первыми (только ADMIN)
+ */
+
+export function useGetReviewsPending<TData = Awaited<ReturnType<typeof getReviewsPending>>, TError = void>(
+ params?: GetReviewsPendingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewsPending>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetReviewsPendingQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+/**
+ * @summary Опубликовать отзыв (только ADMIN)
+ */
+export const patchReviewsIdApprove = (
+    id: number,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<PatchReviewsIdApprove200>(
+      {url: `/reviews/${id}/approve`, method: 'PATCH', signal
+    },
+      );
+    }
+
+
+
+export const getPatchReviewsIdApproveMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchReviewsIdApprove>>, TError,{id: number}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof patchReviewsIdApprove>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['patchReviewsIdApprove'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof patchReviewsIdApprove>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  patchReviewsIdApprove(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PatchReviewsIdApproveMutationResult = NonNullable<Awaited<ReturnType<typeof patchReviewsIdApprove>>>
+
+    export type PatchReviewsIdApproveMutationError = void
+
+    /**
+ * @summary Опубликовать отзыв (только ADMIN)
+ */
+export const usePatchReviewsIdApprove = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchReviewsIdApprove>>, TError,{id: number}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof patchReviewsIdApprove>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getPatchReviewsIdApproveMutationOptions(options), queryClient);
+    }
+    /**
+ * Отзыв скрывается, автор может написать новый.
+ * @summary Отклонить отзыв (только ADMIN)
+ */
+export const patchReviewsIdReject = (
+    id: number,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<PatchReviewsIdReject200>(
+      {url: `/reviews/${id}/reject`, method: 'PATCH', signal
+    },
+      );
+    }
+
+
+
+export const getPatchReviewsIdRejectMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchReviewsIdReject>>, TError,{id: number}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof patchReviewsIdReject>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['patchReviewsIdReject'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof patchReviewsIdReject>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  patchReviewsIdReject(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PatchReviewsIdRejectMutationResult = NonNullable<Awaited<ReturnType<typeof patchReviewsIdReject>>>
+
+    export type PatchReviewsIdRejectMutationError = void
+
+    /**
+ * @summary Отклонить отзыв (только ADMIN)
+ */
+export const usePatchReviewsIdReject = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchReviewsIdReject>>, TError,{id: number}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof patchReviewsIdReject>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getPatchReviewsIdRejectMutationOptions(options), queryClient);
     }
     /**
  * @summary Мои отзывы

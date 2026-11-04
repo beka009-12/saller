@@ -5,6 +5,7 @@
  * API for my startup
  * OpenAPI spec version: 1.0.0
  */
+import type { ProductImage } from './productImage';
 
 export interface FavoriteProduct {
   id?: number;
@@ -12,6 +13,6 @@ export interface FavoriteProduct {
   price?: number;
   /** @nullable */
   newPrice?: number | null;
-  images?: string[];
+  productImages?: ProductImage[];
   isActive?: boolean;
 }

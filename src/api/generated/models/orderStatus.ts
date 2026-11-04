@@ -16,4 +16,6 @@ export const OrderStatus = {
   SHIPPED: 'SHIPPED',
   COMPLETED: 'COMPLETED',
   CANCELED: 'CANCELED',
+  RETURNED: 'RETURNED',
+  REFUNDED: 'REFUNDED',
 } as const;

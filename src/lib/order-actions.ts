@@ -7,6 +7,8 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   SHIPPED: "В пути",
   COMPLETED: "Завершён",
   CANCELED: "Отменён",
+  RETURNED: "Возвращён",
+  REFUNDED: "Деньги возвращены",
 };
 
 const NEXT_ACTION_LABEL: Partial<Record<OrderStatus, string>> = {

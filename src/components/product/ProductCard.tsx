@@ -9,6 +9,8 @@ import toast from "react-hot-toast";
 import ConfirmModal from "@/src/components/ui/ConfirmModal";
 import scss from "@/src/components/product/ProductCard.module.scss";
 
+import { productImageUrls } from "@/src/lib/product-images";
+
 interface ProductCardProps {
   product: any;
   onEdit: (id: number) => void;
@@ -40,7 +42,7 @@ const ProductCard: FC<ProductCardProps> = ({ product, onEdit, reduce }) => {
   const [activeImg,    setActiveImg]    = useState(0);
   const [confirmOpen,  setConfirmOpen]  = useState(false);
 
-  const images     = product.images ?? [];
+  const images     = productImageUrls(product);
   const price      = Number(product.price ?? 0);
   const newPrice   = product.newPrice ? Number(product.newPrice) : null;
   const stock      = product.stockCount ?? 0;

@@ -3,6 +3,7 @@ import { type FC, useState, useRef, useEffect, useMemo } from "react";
 import scss from "./CreateProduct.module.scss";
 import { useGetCategoryCategoriesTree } from "@/src/api/generated/endpoints/category/category";
 import { usePostCommodityCreateProduct } from "@/src/api/generated/endpoints/product/product";
+import { IMAGE_INPUT_ACCEPT, MAX_PRODUCT_IMAGES, splitImageFiles } from "@/src/lib/product-images";
 import ColorPicker from "@/src/components/product/ColorPicker";
 import SizePicker from "@/src/components/product/SizePicker";
 import toast from "react-hot-toast";
@@ -54,17 +55,21 @@ const Step1Photos: FC<{ images: File[]; onChange: (imgs: File[]) => void }> = ({
 
   const addFiles = (files: FileList | null) => {
     if (!files) return;
-    const validFiles = Array.from(files).filter((f) =>
-      f.type.startsWith("image/"),
+    const { accepted, rejected } = splitImageFiles(
+      Array.from(files),
+      MAX_PRODUCT_IMAGES - images.length,
     );
-    onChange([...images, ...validFiles].slice(0, 10));
+    if (rejected > 0) {
+      toast.error(`Не добавлено файлов: ${rejected}. Подходят JPEG, PNG, WebP, AVIF до 5 МБ, всего до ${MAX_PRODUCT_IMAGES} фото`);
+    }
+    onChange([...images, ...accepted]);
   };
 
   return (
     <div className={scss.step}>
       <h2 className={scss.stepTitle}>Фотографии товара</h2>
       <p className={scss.stepDesc}>
-        Добавьте до 10 фото. Первое фото — главное.
+        Добавьте до {MAX_PRODUCT_IMAGES} фото. Первое фото — главное.
       </p>
 
       <div
@@ -84,7 +89,7 @@ const Step1Photos: FC<{ images: File[]; onChange: (imgs: File[]) => void }> = ({
         <input
           ref={inputRef}
           type="file"
-          accept="image/*"
+          accept={IMAGE_INPUT_ACCEPT}
           multiple
           hidden
           onChange={(e) => addFiles(e.target.files)}

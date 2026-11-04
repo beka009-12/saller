@@ -9,6 +9,7 @@ import {
   CheckCircle, XCircle, Archive,
 } from "lucide-react";
 import { useGetCommodityProductOwnerId } from "@/src/api/generated/endpoints/product/product";
+import { productImageUrls } from "@/src/lib/product-images";
 import UpdateModal from "../card-buttons/updateModal/UpdateModal";
 import { hexByName } from "@/src/lib/colors";
 import scss from "./ProductDetail.module.scss";
@@ -59,7 +60,7 @@ const ProductDetail = ({ id }: ProductDetailProps) => {
     </div>
   );
 
-  const images: string[]       = product.images ?? [];
+  const images: string[]       = productImageUrls(product);
   const price                  = Number(product.price ?? 0);
   const newPrice               = product.newPrice ? Number(product.newPrice) : null;
   const hasDiscount            = newPrice !== null && newPrice < price;

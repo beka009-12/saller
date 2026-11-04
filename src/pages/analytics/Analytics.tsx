@@ -1,7 +1,8 @@
 'use client';
 import { FC, useMemo, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
-import { useGetShopsOrders } from '@/src/api/generated/endpoints/shops/shops';
+import { useGetShopsOrdersSummary } from '@/src/api/generated/endpoints/shops/shops';
+import { periodStartIso } from '@/src/lib/date-range';
 import { useGetCommodityMyProducts } from '@/src/api/generated/endpoints/product/product';
 import scss from './Analytics.module.scss';
 import StatsCards from '@/src/components/analytics/StatsCards';
@@ -69,7 +70,7 @@ const PERIODS: { label: string; value: Period }[] = [
 const Analytics: FC = () => {
   const [period, setPeriod] = useState<Period>('week');
 
-  const { data: ordersData,   isLoading: ordersLoading,   isError: ordersError   } = useGetShopsOrders();
+  const { data: ordersData,   isLoading: ordersLoading,   isError: ordersError   } = useGetShopsOrdersSummary({ from: periodStartIso(30) });
   const { data: productsData, isLoading: productsLoading, isError: productsError } = useGetCommodityMyProducts();
 
   const loading = USE_MOCK ? false : (ordersLoading || productsLoading);

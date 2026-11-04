@@ -10,7 +10,11 @@ import {
 } from "motion/react";
 import scss from "./Home.module.scss";
 import { useRouter } from "next/navigation";
-import { useGetShopsOrders } from "@/src/api/generated/endpoints/shops/shops";
+import { useGetShopsOrders, useGetShopsOrdersSummary } from "@/src/api/generated/endpoints/shops/shops";
+import { periodStartIso } from "@/src/lib/date-range";
+import { calcStats, filterOrdersByPeriod, type AnyOrder } from "@/src/lib/analytics-utils";
+import { ORDER_STATUS_LABEL } from "@/src/lib/order-actions";
+import type { OrderStatus } from "@/src/api/generated/models";
 import { useGetCommodityMyProducts } from "@/src/api/generated/endpoints/product/product";
 import { useCurrentSeller } from "@/src/hooks/use-current-seller";
 
@@ -58,11 +62,6 @@ const fmtKGS = (n: number) =>
 
 const fmtInt = (n: number) => Math.round(n).toString();
 
-const STATUS_LABEL: Record<string, string> = {
-  PENDING: "Ожидает", PAID: "Оплачен", PROCESSING: "В обработке",
-  SHIPPED: "Отправлен", COMPLETED: "Завершён", CANCELED: "Отменён",
-};
-
 // ── Stat card ──────────────────────────────────────────────────────────────────
 interface StatCardProps {
   label: string;
@@ -98,31 +97,25 @@ const Home: FC = () => {
   const router = useRouter();
   const reduce = useReducedMotion() ?? false;
 
-  const { data: ordersData } = useGetShopsOrders();
+  const { data: ordersData } = useGetShopsOrders({ limit: 5 });
+  const { data: summary } = useGetShopsOrdersSummary({ from: periodStartIso(7) });
   const { data: productsData } = useGetCommodityMyProducts();
   const { data: seller } = useCurrentSeller();
 
   const shop     = (seller?.user?.stores?.[0] as any) ?? null;
-  const orders   = (ordersData?.orders ?? []) as any[];
+  const recentOrders = (ordersData?.orders ?? []) as any[];
   const products = productsData?.products ?? [];
 
-  const now      = new Date();
-  const todayMs  = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const weekMs   = todayMs - 6 * 24 * 60 * 60 * 1000;
-
   const stats = useMemo(() => {
-    const active      = orders.filter((o) => o.status !== "CANCELED");
-    const todayOrders = active.filter((o) => new Date(o.createdAt).getTime() >= todayMs);
-    const weekOrders  = active.filter((o) => new Date(o.createdAt).getTime() >= weekMs);
+    const periodOrders = (summary?.orders ?? []) as AnyOrder[];
     return {
-      newOrders:    orders.filter((o) => o.status === "PAID").length,
-      todayRevenue: todayOrders.reduce((s, o) => s + Number(o.finalAmount), 0),
-      weekRevenue:  weekOrders.reduce((s, o) => s + Number(o.finalAmount), 0),
+      newOrders:     (summary?.counts?.PENDING ?? 0) + (summary?.counts?.PAID ?? 0),
+      todayRevenue:  calcStats(filterOrdersByPeriod(periodOrders, "today")).revenue,
+      weekRevenue:   calcStats(filterOrdersByPeriod(periodOrders, "week")).revenue,
       totalProducts: products.length,
     };
-  }, [orders, products, todayMs, weekMs]);
+  }, [summary, products]);
 
-  const recentOrders     = orders.slice(0, 5);
   const lowStockProducts = products
     .filter((p) => (p.stockCount ?? 0) <= 5 && (p.stockCount ?? 0) > 0)
     .slice(0, 6);
@@ -164,9 +157,9 @@ const Home: FC = () => {
         animate="visible"
       >
         <StatCard
-          label="Надо отправить"
+          label="Новые заказы"
           value={stats.newOrders}
-          sub="Оплаченных заказов"
+          sub="Ждут подтверждения"
           icon={ShoppingBag}
           format={fmtInt}
           accent
@@ -267,7 +260,7 @@ const Home: FC = () => {
                       <td className={scss.amount}>{fmtKGS(Number(order.finalAmount))}</td>
                       <td>
                         <span className={`${scss.status} ${scss[order.status.toLowerCase()]}`}>
-                          {STATUS_LABEL[order.status] ?? order.status}
+                          {ORDER_STATUS_LABEL[order.status as OrderStatus] ?? order.status}
                         </span>
                       </td>
                     </motion.tr>

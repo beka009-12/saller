@@ -10,6 +10,7 @@ interface AnyOrderItem {
 export interface AnyOrder {
   id?: number;
   status?: string;
+  totalAmount?: number;
   finalAmount?: number;
   createdAt?: string;
   items?: AnyOrderItem[];
@@ -34,6 +35,10 @@ export interface TopProduct {
   revenue: number;
 }
 
+// finalAmount also holds the platform fee and delivery the buyer pays on top of the goods
+const orderRevenue = (order: AnyOrder): number =>
+  Number(order.totalAmount ?? order.finalAmount ?? 0);
+
 function getPeriodDays(period: Period): number {
   if (period === 'today') return 1;
   if (period === 'week') return 7;
@@ -55,7 +60,7 @@ export function filterOrdersByPeriod(orders: AnyOrder[], period: Period): AnyOrd
 
 export function calcStats(orders: AnyOrder[]): Stats {
   const count = orders.length;
-  const revenue = orders.reduce((s, o) => s + Number(o.finalAmount ?? 0), 0);
+  const revenue = orders.reduce((s, o) => s + orderRevenue(o), 0);
   return { revenue, avgCheck: count > 0 ? revenue / count : 0, count };
 }
 
@@ -79,7 +84,7 @@ export function buildChartData(orders: AnyOrder[], period: Period): ChartPoint[]
     const orderMs = new Date(order.createdAt ?? '').getTime();
     const dayIndex = Math.floor((orderMs - firstDayMs) / DAY_MS);
     if (dayIndex >= 0 && dayIndex < days) {
-      points[dayIndex].revenue += Number(order.finalAmount ?? 0);
+      points[dayIndex].revenue += orderRevenue(order);
       points[dayIndex].orders  += 1;
     }
   }

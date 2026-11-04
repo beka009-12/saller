@@ -1,9 +1,12 @@
 "use client";
-import { type FC, useState, useRef, useEffect } from "react";
+import { type ChangeEvent, type FC, useState, useRef, useEffect } from "react";
 import scss from "./Settings.module.scss";
 import { useCurrentSeller } from "@/src/hooks/use-current-seller";
 import { usePatchShopsUpdate, usePatchShopsDeactivate, usePatchShopsReactivate } from "@/src/api/generated/endpoints/shops/shops";
 import { usePutUserProfile } from "@/src/api/generated/endpoints/user/user";
+import { usePostUploadFile } from "@/src/api/generated/endpoints/upload/upload";
+import { apiErrorMessage } from "@/src/lib/api-error";
+import { IMAGE_INPUT_ACCEPT, splitImageFiles } from "@/src/lib/product-images";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Store,
@@ -23,7 +26,8 @@ import ConfirmModal from "@/src/components/ui/ConfirmModal";
 
 const Settings: FC = () => {
   const { data: seller, isLoading } = useCurrentSeller();
-  const { mutate: updateStore, isPending: storePending } = usePatchShopsUpdate();
+  const { mutate: updateStore, mutateAsync: updateStoreAsync, isPending: storePending } = usePatchShopsUpdate();
+  const { mutateAsync: uploadFile, isPending: logoUploading } = usePostUploadFile();
   const { mutate: updateProfile, isPending: profilePending } = usePutUserProfile();
   const { mutate: deactivateShop, isPending: deactivating } = usePatchShopsDeactivate();
   const { mutate: reactivateShop, isPending: reactivating } = usePatchShopsReactivate();
@@ -90,6 +94,26 @@ const Settings: FC = () => {
         onError: () => toast.error("Ошибка при сохранении"),
       },
     );
+  };
+
+  const handleLogoChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    if (splitImageFiles([file], 1).accepted.length === 0) {
+      toast.error("Логотип должен быть в формате JPEG, PNG, WebP или AVIF, до 5 МБ");
+      return;
+    }
+
+    try {
+      const { url } = await uploadFile({ data: { file } });
+      await updateStoreAsync({ data: { logo: url } });
+      toast.success("Логотип обновлён");
+      queryClient.invalidateQueries({ queryKey: ["/shops/my"] });
+    } catch (error) {
+      toast.error(apiErrorMessage(error, "Не удалось загрузить логотип"));
+    }
   };
 
   const handleProfileSave = () => {
@@ -161,11 +185,18 @@ const Settings: FC = () => {
                   className={scss.logoBtn}
                   onClick={() => logoRef.current?.click()}
                   type="button"
+                  disabled={logoUploading}
                 >
                   <Camera size={13} />
-                  Загрузить логотип
+                  {logoUploading ? "Загрузка..." : "Загрузить логотип"}
                 </button>
-                <input ref={logoRef} type="file" accept="image/*" hidden />
+                <input
+                  ref={logoRef}
+                  type="file"
+                  accept={IMAGE_INPUT_ACCEPT}
+                  hidden
+                  onChange={handleLogoChange}
+                />
               </div>
 
               {/* Verification badge */}

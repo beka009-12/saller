@@ -19,4 +19,6 @@ export interface ProductVariant {
      */
   price?: number | null;
   isActive?: boolean;
+  /** Цена варианта с учётом акций */
+  finalPrice?: number;
 }

@@ -32,6 +32,7 @@ export * from './createBannerInput';
 export * from './createBannerPromotionInput';
 export * from './createCategoryInput';
 export * from './createOrderInput';
+export * from './createOrderInputExpectedItemsItem';
 export * from './createProductInput';
 export * from './createProductInputGender';
 export * from './createProductInputSeason';

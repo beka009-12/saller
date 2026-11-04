@@ -5,6 +5,7 @@
  * API for my startup
  * OpenAPI spec version: 1.0.0
  */
+import type { CreateOrderInputExpectedItemsItem } from './createOrderInputExpectedItemsItem';
 import type { DeliveryMethod } from './deliveryMethod';
 
 export interface CreateOrderInput {
@@ -12,4 +13,6 @@ export interface CreateOrderInput {
   /** ID адреса. Если не указан — берётся дефолтный адрес пользователя */
   addressId?: number;
   paymentMethod?: string;
+  /** Цены, которые видел покупатель. Только сверяются и никогда не списываются. При расхождении ответ 409 */
+  expectedItems?: CreateOrderInputExpectedItemsItem[];
 }

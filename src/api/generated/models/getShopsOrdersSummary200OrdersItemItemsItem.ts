@@ -11,5 +11,10 @@ export type GetShopsOrdersSummary200OrdersItemItemsItem = {
   productId?: number;
   quantity?: number;
   priceAtBuy?: number;
+  finalPriceAtBuy?: number;
+  /** @nullable */
+  sizeAtBuy?: string | null;
+  /** @nullable */
+  colorAtBuy?: string | null;
   product?: GetShopsOrdersSummary200OrdersItemItemsItemProduct;
 };

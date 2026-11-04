@@ -21,6 +21,13 @@ export interface Product {
   newPrice?: number | null;
   /** @nullable */
   brandName?: string | null;
+  /** Скидка для бейджа, 0 без акции */
+  discountPercent?: number;
+  /**
+     * Только в ответе владельцу. Скидка, которую продавец ввёл сам, без акций баннеров
+     * @nullable
+     */
+  manualPrice?: number | null;
   variants?: ProductVariant[];
   sizes?: string[];
   colors?: string[];

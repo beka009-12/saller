@@ -49,8 +49,8 @@ const MOCK_ORDERS: ShopOrder[] = [
     finalAmount: 15200, deliveryName: 'Бекбол Нурматов', deliveryPhone: '+996 700 123 456',
     deliveryAddress: 'ул. Манаса 45, кв. 12, Бишкек',
     items: [
-      { id: 1, priceAtBuy: 9500, quantity: 1, product: { id: 1, title: 'Nike Air Max 270', price: 9500 } },
-      { id: 2, priceAtBuy: 1900, quantity: 3, product: { id: 2, title: 'Носки Adidas белые', price: 1900 } },
+      { id: 1, finalPriceAtBuy: 9500, quantity: 1, product: { id: 1, title: 'Nike Air Max 270', price: 9500 } },
+      { id: 2, finalPriceAtBuy: 1900, quantity: 3, product: { id: 2, title: 'Носки Adidas белые', price: 1900 } },
     ],
   },
   {
@@ -58,7 +58,7 @@ const MOCK_ORDERS: ShopOrder[] = [
     finalAmount: 8900, deliveryName: 'Алина Смирнова', deliveryPhone: '+996 552 987 654',
     deliveryAddress: 'мкр. Асанбай 12, Бишкек',
     items: [
-      { id: 3, priceAtBuy: 8900, quantity: 1, product: { id: 3, title: 'Кроссовки Classic White 38', price: 8900 } },
+      { id: 3, finalPriceAtBuy: 8900, quantity: 1, product: { id: 3, title: 'Кроссовки Classic White 38', price: 8900 } },
     ],
   },
   {
@@ -66,8 +66,8 @@ const MOCK_ORDERS: ShopOrder[] = [
     finalAmount: 22300, deliveryName: 'Марат Каримов', deliveryPhone: '+996 770 234 567',
     deliveryAddress: 'ул. Ахунбаева 78, Бишкек',
     items: [
-      { id: 4, priceAtBuy: 12500, quantity: 1, product: { id: 4, title: 'Куртка зимняя мужская L', price: 12500 } },
-      { id: 5, priceAtBuy: 3267, quantity: 3, product:  { id: 5, title: 'Джинсы Slim Fit 32/32', price: 3267 } },
+      { id: 4, finalPriceAtBuy: 12500, quantity: 1, product: { id: 4, title: 'Куртка зимняя мужская L', price: 12500 } },
+      { id: 5, finalPriceAtBuy: 3267, quantity: 3, product:  { id: 5, title: 'Джинсы Slim Fit 32/32', price: 3267 } },
     ],
   },
   {
@@ -75,7 +75,7 @@ const MOCK_ORDERS: ShopOrder[] = [
     finalAmount: 5600, deliveryName: 'Гульнара Асанова', deliveryPhone: '+996 500 111 222',
     deliveryAddress: 'ул. Киевская 31, кв. 5, Бишкек',
     items: [
-      { id: 6, priceAtBuy: 2800, quantity: 2, product: { id: 6, title: 'Футболка базовая S', price: 2800 } },
+      { id: 6, finalPriceAtBuy: 2800, quantity: 2, product: { id: 6, title: 'Футболка базовая S', price: 2800 } },
     ],
   },
   {
@@ -83,7 +83,7 @@ const MOCK_ORDERS: ShopOrder[] = [
     finalAmount: 18700, deliveryName: 'Дмитрий Ли', deliveryPhone: '+996 312 456 789',
     deliveryAddress: 'мкр. Джал 38, корп. 2, кв. 44, Бишкек',
     items: [
-      { id: 7, priceAtBuy: 9350, quantity: 2, product: { id: 1, title: 'Nike Air Max 270', price: 9350 } },
+      { id: 7, finalPriceAtBuy: 9350, quantity: 2, product: { id: 1, title: 'Nike Air Max 270', price: 9350 } },
     ],
   },
   {
@@ -91,7 +91,7 @@ const MOCK_ORDERS: ShopOrder[] = [
     finalAmount: 9800, deliveryName: 'Зарина Токтоматова', deliveryPhone: '+996 777 333 444',
     deliveryAddress: 'ул. Горького 15, Бишкек',
     items: [
-      { id: 8, priceAtBuy: 9800, quantity: 1, product: { id: 3, title: 'Кроссовки Classic White 40', price: 9800 } },
+      { id: 8, finalPriceAtBuy: 9800, quantity: 1, product: { id: 3, title: 'Кроссовки Classic White 40', price: 9800 } },
     ],
   },
   {
@@ -99,7 +99,7 @@ const MOCK_ORDERS: ShopOrder[] = [
     finalAmount: 7400, deliveryName: 'Айбек Усенов', deliveryPhone: '+996 558 876 543',
     deliveryAddress: 'ул. Токтогула 99, кв. 18, Бишкек',
     items: [
-      { id: 9, priceAtBuy: 3700, quantity: 2, product: { id: 5, title: 'Джинсы Slim Fit 34/32', price: 3700 } },
+      { id: 9, finalPriceAtBuy: 3700, quantity: 2, product: { id: 5, title: 'Джинсы Slim Fit 34/32', price: 3700 } },
     ],
   },
   {
@@ -107,7 +107,7 @@ const MOCK_ORDERS: ShopOrder[] = [
     finalAmount: 6200, deliveryName: 'Нурия Жакыпова', deliveryPhone: '+996 701 555 666',
     deliveryAddress: 'мкр. Восток-5, д. 12, Бишкек',
     items: [
-      { id: 10, priceAtBuy: 1550, quantity: 4, product: { id: 2, title: 'Носки Adidas белые', price: 1550 } },
+      { id: 10, finalPriceAtBuy: 1550, quantity: 4, product: { id: 2, title: 'Носки Adidas белые', price: 1550 } },
     ],
   },
   {
@@ -115,7 +115,7 @@ const MOCK_ORDERS: ShopOrder[] = [
     finalAmount: 11200, deliveryName: 'Санжар Рустамов', deliveryPhone: '+996 770 999 888',
     deliveryAddress: 'ул. Южная магистраль 4, Бишкек',
     items: [
-      { id: 11, priceAtBuy: 11200, quantity: 1, product: { id: 4, title: 'Куртка зимняя женская M', price: 11200 } },
+      { id: 11, finalPriceAtBuy: 11200, quantity: 1, product: { id: 4, title: 'Куртка зимняя женская M', price: 11200 } },
     ],
   },
 ];

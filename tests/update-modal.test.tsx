@@ -7,13 +7,14 @@ import { renderWithClient } from "./helpers/render";
 
 vi.mock("@/src/api/index", async () => (await import("./helpers/api-mock")).apiModuleMock);
 
-const product = {
+const product: Record<string, unknown> = {
   id: 5,
   categoryId: 3,
   title: "Футболка",
   description: "Описание футболки",
   price: "1000.00",
   newPrice: "800.00",
+  manualPrice: "800.00",
   stockCount: 4,
   brandName: "Nike",
   material: null,
@@ -58,6 +59,16 @@ describe("UpdateModal", () => {
 
     const sources = screen.getAllByRole("presentation").map((img) => img.getAttribute("src"));
     expect(sources).toEqual(["https://storage.test/uploads/1.png", "https://storage.test/uploads/2.png"]);
+  });
+
+  it("does not offer a banner's discount as the seller's own price", async () => {
+    product.newPrice = "500.00";
+    product.manualPrice = null;
+    await openForm();
+
+    expect(screen.queryByDisplayValue("500.00")).not.toBeInTheDocument();
+    product.newPrice = "800.00";
+    product.manualPrice = "800.00";
   });
 
   it("removes the discount when the field is emptied", async () => {

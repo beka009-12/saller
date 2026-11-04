@@ -386,11 +386,11 @@ export function useGetBannerStoreId<TData = Awaited<ReturnType<typeof getBannerS
 /**
  * Создаёт баннер, слот оплаты и обновляет newPrice у товаров — всё в одной транзакции.
 Бизнес-правила:
-1. У магазина не должно быть активного баннера (PENDING или APPROVED) с deadline > now.
+1. У магазина не должно быть активного баннера (PENDING или APPROVED) со slot.endAt > now.
 2. Все productIds должны принадлежать магазину storeId и не быть удалёнными.
 3. PERCENT — newPrice = price - (price * discount / 100).
 4. FIXED_PRICE — newPrice = fixedPrice для всех товаров.
-5. BUY_ONE_GET / SEASONAL — newPrice не изменяется.
+5. Баннер без promotion только рекламирует магазин и не меняет цены.
 Деактивированный магазин создавать баннеры не может (403).
 6. Промокод: slotPrice = 500 - (500 * promo.discount / 100).
 7. Если slotPrice === 0 — slot.paidAt заполняется сразу.
@@ -460,7 +460,7 @@ export const usePostBannerStoreId = <TError = ErrorResponse,
       return useMutation(getPostBannerStoreIdMutationOptions(options), queryClient);
     }
     /**
- * Переводит баннер в статус APPROVED и устанавливает isActive=true.
+ * Переводит баннер в статус APPROVED.
 Внимание: 404 не обрабатывается в контроллере — несуществующий id вернёт 500.
 
  * @summary Одобрить баннер (admin)

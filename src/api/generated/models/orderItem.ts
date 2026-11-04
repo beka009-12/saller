@@ -16,11 +16,13 @@ export interface OrderItem {
   /** @nullable */
   colorAtBuy?: string | null;
   quantity?: number;
-  /** Цена на момент покупки */
+  /** Базовая цена на момент покупки */
   priceAtBuy?: number;
+  /** Сколько заплатили за штуку */
+  finalPriceAtBuy?: number;
   /**
      * Акционная цена на момент покупки
      * @nullable
      */
-  newPriceAtBuy?: number | null;
+  promotionId?: number | null;
 }

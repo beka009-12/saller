@@ -18,7 +18,7 @@ const shopOrder = (id: number, overrides = {}) => ({
   deliveryName: `Покупатель ${id}`,
   deliveryPhone: "+996700111222",
   deliveryAddress: "ул. Тестовая, 1",
-  items: [{ id, priceAtBuy: 1000, quantity: 1, product: { id: 1, title: "Футболка", price: 1000 } }],
+  items: [{ id, finalPriceAtBuy: 1000, quantity: 1, product: { id: 1, title: "Футболка", price: 1000 } }],
   ...overrides,
 });
 

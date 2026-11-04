@@ -7,7 +7,7 @@ import { ORDER_STATUS_LABEL } from '@/src/lib/order-actions';
 
 export interface ShopOrderItem {
   id: number;
-  priceAtBuy: number;
+  finalPriceAtBuy: number;
   quantity: number;
   sizeAtBuy?: string | null;
   colorAtBuy?: string | null;

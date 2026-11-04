@@ -17,7 +17,7 @@ const order = (overrides: Partial<ShopOrder> = {}): ShopOrder => ({
   deliveryName: "Покупатель",
   deliveryPhone: "+996700111222",
   deliveryAddress: "ул. Тестовая, 1",
-  items: [{ id: 1, priceAtBuy: 500, quantity: 2, product: { id: 1, title: "Футболка", price: 500 } }],
+  items: [{ id: 1, finalPriceAtBuy: 500, quantity: 2, product: { id: 1, title: "Футболка", price: 500 } }],
   ...overrides,
 });
 

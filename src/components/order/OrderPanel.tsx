@@ -176,7 +176,7 @@ const OrderPanel: FC<Props> = ({ order, reduce }) => {
                     </td>
                     <td className={scss.itemQty}>×{item.quantity}</td>
                     <td className={scss.itemPrice}>
-                      {fmt(Number(item.priceAtBuy) * item.quantity)}
+                      {fmt(Number(item.finalPriceAtBuy) * item.quantity)}
                     </td>
                   </tr>
                 ))}

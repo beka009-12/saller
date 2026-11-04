@@ -3,7 +3,7 @@ export type Period = 'today' | 'week' | 'month';
 interface AnyOrderItem {
   productId?: number;
   quantity?: number;
-  priceAtBuy?: number;
+  finalPriceAtBuy?: number;
   product?: { title?: string };
 }
 
@@ -106,7 +106,7 @@ export function getTopProducts(orders: AnyOrder[]): TopProduct[] {
         revenue: 0,
       };
       existing.unitsSold += item.quantity ?? 0;
-      existing.revenue += Number(item.priceAtBuy ?? 0) * (item.quantity ?? 0);
+      existing.revenue += Number(item.finalPriceAtBuy ?? 0) * (item.quantity ?? 0);
       map.set(id, existing);
     }
   }

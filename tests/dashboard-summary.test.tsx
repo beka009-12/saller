@@ -19,7 +19,7 @@ const summaryOrder = (id: number) => ({
   status: "COMPLETED",
   totalAmount: "1000.00",
   createdAt: new Date().toISOString(),
-  items: [{ productId: 1, quantity: 1, priceAtBuy: "1000.00", product: { title: "Футболка" } }],
+  items: [{ productId: 1, quantity: 1, finalPriceAtBuy: "1000.00", product: { title: "Футболка" } }],
 });
 
 beforeEach(() => {

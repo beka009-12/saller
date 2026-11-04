@@ -74,7 +74,7 @@ const UpdateModal: FC<Props> = ({ productId, onClose }) => {
     setTitle(p.title ?? "");
     setDescription(p.description ?? "");
     setPrice(String(p.price ?? ""));
-    setNewPrice(p.newPrice ? String(p.newPrice) : "");
+    setNewPrice(p.manualPrice ? String(p.manualPrice) : "");
     setBrandName(p.brandName ?? "");
     setMaterial(p.material ?? "");
     setGender((p.gender ?? "") as Gender);

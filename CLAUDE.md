@@ -9,9 +9,10 @@ bun dev          # Start dev server (Next.js on port 3000)
 bun build        # Production build
 bun lint         # ESLint
 bun generate-api # Regenerate API client from OpenAPI spec (requires backend at localhost:5003)
+bun run test     # Vitest + Testing Library (`bun test` would start Bun's own runner instead)
 ```
 
-No test suite is configured.
+Tests live in `tests/`, not under `src/pages/` (Next would turn them into routes). They mock only `src/api/index.ts` (`tests/helpers/api-mock.ts`), so generated hooks and React Query stay real.
 
 ## Architecture
 
@@ -47,5 +48,6 @@ SCSS Modules (`.module.scss`) per component. Global styles in `src/app/globals.s
 
 - `'use client'` only in leaf components or provider wrappers — layout and page files are Server Components
 - `layout.c.tsx` naming suffix is used for the client-side layout wrapper (splits server/client boundary at root)
-- `FormData` (not JSON) for product create/update — arrays sent as `field[]` keys (e.g., `sizes[]`, `colors[]`)
+- `FormData` for product creation and adding photos — arrays are sent as repeated fields (`sizes`, `colors`, `images`); product updates are JSON
+- Seller orders go `PENDING → PROCESSING → SHIPPED → COMPLETED` (`src/lib/order-actions.ts`); payment happens on delivery until a gateway exists
 - `useGetCategories` returns a tree structure; category selection walks the tree level-by-level
